@@ -77,7 +77,14 @@ nav a:hover,nav button:hover,nav a:focus-visible,nav button:focus-visible{backgr
 
 <style>
 #cityView{display:none}
-.chead{background:var(--sea2);color:#f4ebd9}
+.chead{background:var(--sea2);color:#f4ebd9;position:relative;overflow:hidden;isolation:isolate}
+.chead.img{min-height:clamp(340px,52vh,520px);display:flex;align-items:flex-end;background-size:cover;background-position:center}
+.chead.img::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgba(10,30,42,.92) 0%,rgba(10,30,42,.62) 38%,rgba(10,30,42,.12) 70%,rgba(10,30,42,.28) 100%)}
+.chead.img .wrap{width:100%}
+.chead.img h1,.chead.img #cSub{text-shadow:0 1px 12px rgba(0,0,0,.45)}
+@media (max-width:700px){.chead.img::before{background:linear-gradient(to top,rgba(10,30,42,.94) 0%,rgba(10,30,42,.8) 55%,rgba(10,30,42,.5) 100%)}}
+.chead.img #cSub{color:#e6edf1!important}
+.chead .ill{position:absolute;top:12px;right:14px;font-size:11px;letter-spacing:.04em;color:#f4ebd9;background:rgba(10,30,42,.55);padding:3px 8px;border-radius:999px}
 .chead .row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 40px}
 .chead h1{font-size:clamp(34px,5vw,52px)}
 .back{display:inline-flex;align-items:center;min-height:44px;color:#f4ebd9;margin-bottom:6px}
@@ -122,7 +129,7 @@ a.btn,button.btn{display:inline-flex;align-items:center;justify-content:center;m
 a.btn.alt{background:var(--sea);color:#f4ebd9}
 </style>
 <div id="cityView">
-  <section class="chead band"><div class="wrap">
+  <section class="chead band" id="cHead"><span class="ill" id="cIll" hidden>Illustration</span><div class="wrap">
     <a class="back" href="#map">← All cities</a>
     <div class="row">
       <div><h1 id="cName"></h1><p id="cSub" style="margin:6px 0 0;color:#c6d5dd"></p></div>
@@ -312,6 +319,7 @@ edmonton:{iata:'YEG',sub:'Canada · Refinery Row and the hub where Alberta\'s pi
  tips:[['Getting there','Edmonton International (YEG), about 30 minutes south of downtown.'],['Where to stay','Downtown, or Old Strathcona around Whyte Avenue.'],['Industry trip','Refinery Row and the big pipeline terminals are in Strathcona County, just east of the city; Fort Saskatchewan is further north-east.'],['Getting around','A car is easiest; the LRT covers the centre.']],
  ev:[['July','K-Days'],['August','Edmonton Folk Music Festival and the Fringe Festival']]}
 };
+const BANNERS={kochi:1,mangaluru:1,mumbai:1,hamburg:1};
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>n>=1000?(n/1000).toFixed(n>=10000?0:1)+' million bbl':Math.round(n)+' thousand bbl';
@@ -329,7 +337,8 @@ $('list').innerHTML=srt.map(c=>`<a class="city" href="#${c.id}"><b>${esc(c.name)
 
 function city(c){
   const I=INFO[c.id];
-  $('cName').textContent=c.name;$('cSub').textContent=I.sub;
+  $('cName').textContent=c.name;
+  const hb=$('cHead'),im=BANNERS[c.id];hb.classList.toggle('img',!!im);hb.style.backgroundImage=im?`url(img/cities/${c.id}.webp)`:'';$('cIll').hidden=!im;$('cSub').textContent=I.sub;
   figs(c,null);
   $('clTabs').innerHTML=c.clusters?c.clusters.map((k,i)=>`<button type="button" role="tab" aria-selected="${i===0}" data-k="${i}">${esc(k.name)} · ${k.count}</button>`).join(''):'';
   $('clTabs').style.display=c.clusters?'flex':'none';
