@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PetroCities</title>
+<meta name="claude:search" content="PetroCities is a clickable prototype of a travel and industry guide to the world's oil and port cities. Pick a city on an illustrated world map to see the tank terminals and refineries around it on a distance radar, travel tips, recurring events and flight and hotel links. It looks like a sand-and-teal illustrated map with terracotta accents, like a city guide app crossed with an energy atlas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sea:light-dark(#1b4965,#0e2a3b);--sea2:light-dark(#22597a,#133648);--sand:light-dark(#f4ebd9,#2a241b);--land:light-dark(#f4ebd9,#d9c9a7);--card:light-dark(#fffaf1,#221d16);--ink:light-dark(#1d2327,#f2ece0);--mute:light-dark(#5d646a,#b8ad99);--terra:#e07a5f;--line:light-dark(#e3d6bd,#3a3226)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--sand);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.08;margin:0}
+a{color:inherit}
+button,input,select{font:inherit}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--sea);color:#f4ebd9;position:sticky;top:0;z-index:5}
+header .wrap{display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 20px Sora,sans-serif;color:#f4ebd9}
+nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav a,nav button{color:#f4ebd9;text-decoration:none;background:none;border:0;padding:10px 12px;min-height:44px;border-radius:8px;cursor:pointer}
+nav a:hover,nav button:hover,nav a:focus-visible,nav button:focus-visible{background:#ffffff1f;outline:none}
+</style>
+<header><div class="wrap">
+  <a class="logo" href="#map" aria-label="PetroCities home">
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><ellipse cx="15" cy="9" rx="10" ry="4" fill="#e07a5f"/><path d="M5 9v12c0 2.2 4.5 4 10 4s10-1.8 10-4V9c0 2.2-4.5 4-10 4S5 11.2 5 9z" fill="#f4ebd9"/><path d="M5 14c0 2.2 4.5 4 10 4s10-1.8 10-4" fill="none" stroke="#1b4965" stroke-width="1.5"/></svg>
+    PetroCities</a>
+  <nav><a href="#map">Map</a><button id="setBtn" type="button" style="display:none">Affiliate settings</button><button id="usersBtn" type="button" style="display:none">Users</button><button id="authBtn" type="button" style="display:none">Sign in</button></nav>
+</div></header>
+
+<style>
+#home{background:var(--sea);color:#f4ebd9}
+.hero{display:grid;gap:20px}
+.hero h1{font-size:clamp(32px,4.4vw,52px);margin-bottom:10px}
+.hero p.lede{max-width:56ch;color:#d9e3e8;margin:0 0 18px}
+#world{width:100%;height:auto;display:block}
+.pin{cursor:pointer}
+.pin circle.dot{fill:var(--terra);stroke:#fff8ec;stroke-width:1.6}
+.pin text{font:600 15px Inter,sans-serif;fill:#fff8ec;paint-order:stroke;stroke:#1b4965;stroke-width:3px}
+.pin:hover circle.dot,.pin:focus-visible circle.dot{fill:#ffb59e}
+.pin:focus-visible{outline:none}
+.list{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}
+.city{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 14px;border-radius:12px;background:#ffffff12;color:#f4ebd9;text-decoration:none;min-height:44px}
+.city:hover,.city:focus-visible{background:#ffffff26;outline:2px solid #e07a5f80}
+.city b{font:700 16px Sora,sans-serif}
+.city small{color:#c6d5dd;font-size:13px}
+.city .bar{grid-column:1/-1;height:6px;background:#ffffff1a;border-radius:3px;overflow:hidden}
+.city .bar i{display:block;height:100%;background:var(--terra)}
+.note{font-size:13px;color:var(--mute)}
+#home .note{color:#b9cbd4}
+#world{margin-inline:auto;max-width:1100px}
+</style>
+<section id="home" class="band"><div class="wrap">
+  <div class="hero">
+    <div style="max-width:1240px">
+      <h1>Where Global Energy Meets Industrial Power.</h1>
+      <p class="lede">Explore the world’s premier petrocities—high-output mainly coastal hubs driving global trade through integrated refining, bulk storage, and resilient, multi-sector economies</p>
+      <svg id="world" viewBox="0 0 1000 520" role="img" aria-label="World map with PetroCities marked"></svg>
+    </div>
+    <div>
+      <div class="list" id="list"></div>
+      <p class="note" style="margin-top:12px">Facility counts and capacity from TankBazaar terminals build V654, within each city's radius. Capacity counts only facilities with a published figure.</p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+#cityView{display:none}
+.chead{background:var(--sea2);color:#f4ebd9}
+.chead .row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 40px}
+.chead h1{font-size:clamp(34px,5vw,52px)}
+.back{display:inline-flex;align-items:center;min-height:44px;color:#f4ebd9;margin-bottom:6px}
+.figs{display:flex;flex-wrap:wrap;gap:12px 36px;margin-left:auto}
+.fig b{display:block;font:800 clamp(26px,3.4vw,38px) Sora,sans-serif;color:#ffb59e}
+.fig span{font-size:13px;color:#c6d5dd}
+.grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px}
+@media (max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.panel h2{font-size:22px;margin-bottom:12px}
+#radar{width:100%;height:auto;display:block}
+.ring{fill:none;stroke:var(--line);stroke-width:1.2}
+.rl{font:16px Inter,sans-serif;fill:var(--mute)}
+.fac{cursor:pointer}
+.fac:focus-visible{outline:none}
+.fac.sel circle{stroke:var(--ink);stroke-width:2.5}
+.tip{font:600 18px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 12px}.tabs button{min-height:44px;padding:8px 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}.tabs button[aria-selected=true]{background:var(--sea);color:#f4ebd9;border-color:var(--sea)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{text-align:right;white-space:nowrap}
+tr.sel td{background:light-dark(#fbe3da,#3a2620)}
+.lock{text-align:center;padding:40px 22px}.lock p{max-width:520px;margin:8px auto 18px;color:var(--mute)}
+.ops div{display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:4px 10px;align-items:center;margin-bottom:8px;font-size:14px}
+.ops .bar{grid-column:1/-1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.ops .bar i{display:block;height:100%;background:var(--sea)}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.tips div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.tips h3{font-size:16px;margin-bottom:6px}
+.tips p{margin:0;font-size:15px}
+.ev{display:grid;gap:10px}
+.ev div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line)}
+.ev b.m{font:700 15px Sora,sans-serif;color:var(--terra)}
+.book{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;align-items:end}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+input,select{width:100%;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px}
+input:focus-visible,select:focus-visible,a.btn:focus-visible,button:focus-visible{outline:3px solid var(--terra);outline-offset:2px}
+a.btn,button.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border-radius:10px;background:var(--terra);color:#1d1310;font-weight:600;text-decoration:none;border:0;cursor:pointer}
+a.btn.alt{background:var(--sea);color:#f4ebd9}
+</style>
+<div id="cityView">
+  <section class="chead band"><div class="wrap">
+    <a class="back" href="#map">← All cities</a>
+    <div class="row">
+      <div><h1 id="cName"></h1><p id="cSub" style="margin:6px 0 0;color:#c6d5dd"></p></div>
+      <div class="figs" id="cFigs"></div>
+    </div>
+  </div></section>
+
+  <section class="band"><div class="wrap" id="lockBox" style="display:none"><div class="panel lock"><h2 id="lockH">Radar</h2><p id="lockP"></p><button class="btn" id="lockBtn" type="button" style="display:none">Sign in with Google</button></div></div><div class="wrap grid2" id="facGrid">
+    <div class="panel">
+      <h2>Radar</h2>
+      <div id="clTabs" class="tabs" role="tablist"></div>
+      <svg id="radar" viewBox="0 0 560 560" role="img" aria-label="Facilities by distance and direction from the city centre"></svg>
+      <div class="legend"><span><i style="background:var(--terra)"></i>Storage terminal</span><span><i style="background:var(--sea)"></i>Refinery or process plant</span><span>Dot size follows capacity · north is up</span></div>
+    </div>
+    <div class="panel">
+      <h2>Biggest operators nearby</h2>
+      <div class="ops" id="ops"></div>
+      <h2 style="margin-top:18px">Largest facilities</h2>
+      <div class="scroll" style="max-height:360px;overflow-y:auto"><table><thead><tr><th>Facility</th><th class="n">km</th><th class="n">Capacity</th></tr></thead><tbody id="facT"></tbody></table></div>
+      <p class="note">Capacity in thousand barrels where published; a dash means not published.</p>
+    </div>
+  </div></section>
+
+  <section class="band" style="padding-top:0"><div class="wrap">
+    <h2 style="font-size:28px;margin-bottom:14px">Visiting</h2>
+    <div class="tips" id="tips"></div>
+    <p class="note">Travel notes and event months are first drafts for the prototype; check them before launch.</p>
+  </div></section>
+
+  <section class="band" style="padding-top:0"><div class="wrap grid2">
+    <div class="panel">
+      <h2>What's on</h2>
+      <div class="ev" id="ev"></div>
+    </div>
+    <div class="panel">
+      <h2>Book your trip</h2>
+      <div class="book">
+        <div><label for="from">Flying from (airport code)</label><input id="from" maxlength="3" placeholder="BOM" autocomplete="off"></div>
+        <div><label for="when">Departure date</label><input id="when" type="date"></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+        <a class="btn" id="flyLink" href="#" rel="noopener sponsored">Search flights</a>
+        <a class="btn alt" id="hotLink" href="#" rel="noopener sponsored">Find hotels</a>
+      </div>
+      <p class="note" id="affNote"></p>
+    </div>
+  </div></section>
+</div>
+
+<style>
+</style>
+
+
+<style>
+footer{background:var(--sea);color:#c6d5dd;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 30px;justify-content:space-between}
+dialog{border:0;border-radius:16px;padding:22px;max-width:440px;width:calc(100% - 32px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0008}
+</style>
+<footer class="band"><div class="wrap">
+  <span>PetroCities · facility data from TankBazaar, for signed-in users</span>
+  <span>Travel links carry a Travelpayouts affiliate marker</span>
+</div></footer>
+
+<dialog id="setDlg">
+  <h2 style="font-size:20px;margin-bottom:10px">Affiliate settings</h2>
+  <label for="marker">Travelpayouts marker (partner ID)</label>
+  <input id="marker" inputmode="numeric" placeholder="e.g. 123456">
+  <p class="note">Saved for everyone. All travel links use it as the marker parameter.</p><p class="note" id="setMsg"></p>
+  <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px"><button class="btn" id="saveSet" type="button">Save</button></div>
+</dialog>
+<dialog id="usersDlg" style="max-width:760px">
+  <h2 style="font-size:20px;margin-bottom:6px">Users</h2>
+  <p class="note" id="usersNote">Loading…</p>
+  <div style="max-height:60vh;overflow-y:auto"><table><thead><tr><th>User</th><th>Last seen</th><th class="n">Access</th></tr></thead><tbody id="usersT"></tbody></table></div>
+  <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn" id="usersClose" type="button">Close</button></div>
+</dialog>
+
+<script src="firebase-config.js"></script>
+<script type="module">
+const cfg=window.PETROCITIES_FIREBASE||{};
+const api={ready:false,configured:!!(cfg&&cfg.apiKey&&cfg.projectId),user:null,isAdmin:false,signIn(){},signOut(){},async getCity(){return null},async saveMarker(){},async listUsers(){return []},async setBlocked(){}};
+window.PCF=api;
+const fire=()=>dispatchEvent(new Event('pcf-change'));
+if(api.configured){
+  try{
+    const V='10.12.2',B='https://www.gstatic.com/firebasejs/'+V+'/';
+    const {initializeApp}=await import(B+'firebase-app.js');
+    const {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signOut}=await import(B+'firebase-auth.js');
+    const {getFirestore,doc,getDoc,setDoc,updateDoc,collection,getDocs,query,orderBy,limit,serverTimestamp}=await import(B+'firebase-firestore.js');
+    const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
+    getDoc(doc(db,'settings','affiliate')).then(s=>{api.marker=s.exists()?(s.data().marker||''):'';fire()}).catch(()=>{});
+    api.saveMarker=m=>setDoc(doc(db,'settings','affiliate'),{marker:m,updatedAt:serverTimestamp()});
+    api.listUsers=async()=>{const q=await getDocs(query(collection(db,'users'),orderBy('lastSeen','desc'),limit(500)));
+      return q.docs.map(d=>{const x=d.data();return {id:d.id,email:x.email,name:x.name,blocked:!!x.blocked,lastSeen:x.lastSeen&&x.lastSeen.toMillis?x.lastSeen.toMillis():null}})};
+    api.setBlocked=(uid,b)=>updateDoc(doc(db,'users',uid),{blocked:b,blockedAt:serverTimestamp()});
+    async function track(u){const r=doc(db,'users',u.uid);
+      try{const s=await getDoc(r);
+        if(s.exists())await updateDoc(r,{lastSeen:serverTimestamp(),email:u.email||'',name:u.displayName||''});
+        else await setDoc(r,{email:u.email||'',name:u.displayName||'',blocked:false,createdAt:serverTimestamp(),lastSeen:serverTimestamp()});
+      }catch(e){console.warn('user record',e.code||e)}}
+    async function adminCheck(){try{await getDoc(doc(db,'admin','probe'));return true}catch(e){return false}}
+    api.signIn=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>console.warn(e.code||e));
+    api.signOut=()=>signOut(auth);
+    api.getCity=async id=>{const s=await getDoc(doc(db,'cityFacilities',id));return s.exists()?s.data():null};
+    onAuthStateChanged(auth,async u=>{api.user=u;api.isAdmin=false;if(u){await track(u);api.isAdmin=await adminCheck()}api.ready=true;fire()});
+  }catch(e){console.warn('Firebase failed to load',e);api.configured=false;api.ready=true;fire()}
+}else{api.ready=true;fire()}
+</script>
+<script>
+const D=__DATA__;
+const INFO={
+rotterdam:{air:'RTM',iata:'RTM',sub:'Netherlands · Europe\'s largest oil port, from the city to Maasvlakte',
+ tips:[['Getting there','Rotterdam The Hague Airport (RTM) is small; most arrive via Amsterdam Schiphol, 25 minutes by direct train.'],['Where to stay','Kop van Zuid and the Wilhelminapier put you by the river, with water taxis across.'],['See the port','Harbour boat tours leave from Willemsplein; the long ones run out past the Botlek and Pernis tank farms.'],['Getting around','Metro, tram and water taxi; Maasvlakte is a 45-minute drive west.']],
+ ev:[['March','StocExpo, the tank storage trade show at Rotterdam Ahoy'],['July','North Sea Jazz Festival'],['September','World Port Days, the port open weekend']]},
+antwerp:{iata:'BRU',sub:'Belgium · Europe\'s chemical cluster on the Scheldt',
+ tips:[['Getting there','Brussels Airport (BRU), then 35 minutes by train to Antwerp-Centraal.'],['Where to stay','Het Eilandje by the old docks, near the MAS museum.'],['See the port','The MAS rooftop gives a free view over the docks; port bus tours run from the Havenhuis.'],['Getting around','Trams in town; the chemical cluster on the right bank needs a car.']],
+ ev:[['July','Tomorrowland, in Boom south of Antwerp'],['Year-round','Port of Antwerp-Bruges Havenhuis visits by appointment']]},
+hamburg:{iata:'HAM',sub:'Germany · Port, refineries and tank terminals on the Elbe, with Brunsbüttel and the Heide refinery downriver',
+ tips:[['Getting there','Hamburg Airport (HAM), 25 minutes by S-Bahn to the centre.'],['Where to stay','HafenCity, close to the Elbphilharmonie and the river.'],['See the port','HADAG ferry line 62 is a cheap port tour on a public ticket, out to Finkenwerder.'],['Getting around','U-Bahn, S-Bahn and harbour ferries on one ticket.']],
+ ev:[['May','Hafengeburtstag, the port birthday festival'],['September','SMM maritime trade fair (even-numbered years)']]},
+houston:{iata:'IAH',sub:'United States · The Ship Channel, from Pasadena to Baytown',
+ tips:[['Getting there','George Bush Intercontinental (IAH) or Hobby (HOU), which is closer to the Ship Channel.'],['Where to stay','Downtown or the Energy Corridor on the west side, where many oil companies sit.'],['See the port','The Port of Houston runs free boat tours on the M/V Sam Houston; book well ahead.'],['Getting around','You need a car; Baytown and Deer Park are 30 to 40 minutes east.']],
+ ev:[['Feb–March','Houston Livestock Show and Rodeo'],['March','CERAWeek energy conference'],['May','Offshore Technology Conference (OTC) at NRG Park']]},
+singapore:{iata:'SIN',sub:'Singapore · Jurong Island and the Bukom refinery',
+ tips:[['Getting there','Changi Airport (SIN), 30 minutes to the city by MRT or taxi.'],['Where to stay','Marina Bay or Tanjong Pagar for the business district.'],['See the port','Jurong Island needs a pass; the view across to it from West Coast Park or a Southern Islands ferry is the closest you get.'],['Getting around','MRT and taxis; Jurong is about 40 minutes west of the city.']],
+ ev:[['September','APPEC, the Asia Pacific Petroleum Conference'],['Sept–Oct','Singapore Grand Prix'],['October','Singapore International Energy Week']]},
+fujairah:{iata:'DXB',sub:'United Arab Emirates · Bunkering hub on the Gulf of Oman',
+ tips:[['Getting there','Dubai (DXB) is two hours by road; Fujairah\'s own airport (FJR) has few flights.'],['Where to stay','Beach hotels north of the city towards Dibba.'],['See the port','The corniche looks out over the anchorage, often full of tankers waiting to bunker.'],['Getting around','Car or taxi; the terminals line the coast south of the port.']],
+ ev:[['Fridays','Traditional bull butting near the corniche, late afternoon'],['Year-round','Al Bidya, the oldest mosque in the UAE, 40 km north']]},
+abudhabi:{iata:'AUH',sub:'United Arab Emirates · ADNOC\'s capital, with the Ruwais industrial cluster 240 km west',
+ tips:[['Getting there','Zayed International Airport (AUH), 30 minutes to the city.'],['Where to stay','The Corniche or Saadiyat Island.'],['Industry trip','Ruwais, with the refinery, Borouge, Jebel Dhanna port and the NGL plants, is about 2.5 hours west on the E11; plan a full day. The old Umm Al-Nar refinery in the city closed in 2021.'],['Getting around','Taxis and ride-hailing; a car for Ruwais.']],
+ ev:[['November','ADIPEC, one of the largest oil and gas shows'],['Nov–Dec','Abu Dhabi Grand Prix at Yas Marina']]},
+kuwait:{iata:'KWI',sub:'Kuwait · Shuaiba, Mina Al Ahmadi and Mina Abdullah',
+ tips:[['Getting there','Kuwait International Airport (KWI), 20 minutes to the city.'],['Where to stay','Sharq or Salmiya on the coast.'],['Industry trip','Ahmadi, KOC\'s town, is 35 km south, beside the refineries and export terminals.'],['Getting around','Car or taxi; buses are limited.']],
+ ev:[['February','Hala February festival and the national days on 25 and 26 February']]},
+jamnagar:{iata:'JGA',sub:'India · Two of the world\'s largest refining sites, Reliance and Nayara',
+ tips:[['Getting there','Jamnagar Airport (JGA) has flights from Mumbai; Rajkot is 90 minutes by road.'],['Where to stay','Hotels in town near Lakhota Lake.'],['Industry trip','The Reliance complex is about 30 km west; Nayara\'s Vadinar refinery and port are about 55 km.'],['Getting around','Hire a car and driver.']],
+ ev:[['Sept–Oct','Navratri, nine nights of garba'],['Oct–Nov','Diwali']]},
+mumbai:{iata:'BOM',sub:'India · Trombay refineries, Butcher Island and JNPA',
+ tips:[['Getting there','Chhatrapati Shivaji Maharaj International (BOM).'],['Where to stay','Chembur is close to the Trombay refineries; Colaba for the old city.'],['See the port','The Elephanta ferry passes Butcher Island, the city\'s crude and products terminal.'],['Getting around','Metro, suburban rail and taxis; the Atal Setu bridge reaches JNPA fast.']],
+ ev:[['February','Kala Ghoda Arts Festival'],['February','India Energy Week (held in Goa, a short flight)'],['Aug–Sept','Ganesh Chaturthi']]},
+brisbane:{iata:'BNE',sub:'Australia · Fuel terminals and the Lytton refinery at the mouth of the Brisbane River',
+ tips:[['Getting there','Brisbane Airport (BNE); the Airtrain reaches the city in about 20 minutes.'],['Where to stay','The CBD or South Bank, across the river.'],['Industry trip','Lytton, Pinkenba and Bulwer Island sit together near the port at the river mouth.'],['Getting around','Trains, buses and CityCat river ferries on one Translink card.']],
+ ev:[['August','Ekka, the Royal Queensland Show'],['September','Brisbane Festival']]},
+buenosaires:{iata:'EZE',sub:'Argentina · Dock Sud on the Riachuelo, with the La Plata refinery 50 km south-east',
+ tips:[['Getting there','Ezeiza International (EZE) for long-haul flights; Aeroparque (AEP) for regional ones.'],['Where to stay','Palermo or Recoleta.'],['Industry trip','Dock Sud is just across the Riachuelo from La Boca; La Plata and Ensenada are about an hour south-east.'],['Getting around','The Subte metro and city buses, paid with a SUBE card.']],
+ ev:[['August','Tango BA Festival y Mundial']]},
+lagos:{iata:'LOS',sub:'Nigeria · Apapa tank farms and the Dangote refinery at Lekki',
+ tips:[['Getting there','Murtala Muhammed International (LOS).'],['Where to stay','Victoria Island or Ikoyi.'],['Industry trip','Apapa\'s depots line the port; the Dangote refinery is in the Lekki Free Zone, around 40 km east of the centre.'],['Getting around','Traffic is heavy: allow plenty of time and use ride-hailing or a hired driver.']],
+ ev:[['October','Lagos Fashion Week'],['December','Festive-season concerts across the city']]},
+durban:{iata:'DUR',sub:'South Africa · Island View tank farms and the south Durban refineries',
+ tips:[['Getting there','King Shaka International (DUR), about 35 km north of the city.'],['Where to stay','Umhlanga or the beachfront Golden Mile.'],['Industry trip','Island View on the harbour holds most of the tank farms; SAPREF and Engen are in the south Durban basin.'],['Getting around','Ride-hailing is the easiest way between the beachfront, the port and the south basin.']],
+ ev:[['June','Comrades Marathon (Durban–Pietermaritzburg)'],['July','Durban July horse race']]},
+mangaluru:{iata:'IXE',sub:'India · The MRPL refinery, New Mangalore Port and two strategic crude reserves',
+ tips:[['Getting there','Mangaluru International (IXE) at Bajpe, about 20 km from the city.'],['Where to stay','The city centre, or Panambur to be close to the port.'],['Industry trip','The port, MRPL and the SEZ sit together north of the city; the Padur crude reserve is about 35 km north, near Udupi.'],['Getting around','Taxis and auto-rickshaws.']],
+ ev:[['October','Mangaluru Dasara'],['Nov–Mar','Kambala buffalo races in coastal Karnataka']]},
+kochi:{iata:'COK',sub:'India · BPCL\'s Kochi refinery, Puthuvypeen LNG and the crude buoy, and Willingdon Island',
+ tips:[['Getting there','Cochin International (COK) at Nedumbassery, about an hour from the city.'],['Where to stay','Fort Kochi for the old town, or Marine Drive in Ernakulam.'],['Industry trip','Willingdon Island and Puthuvypeen are at the harbour mouth; the refinery is at Ambalamugal, east of the city.'],['Getting around','Kochi Metro, the Water Metro ferries and taxis.']],
+ ev:[['Aug–Sept','Onam'],['Dec–Mar','Kochi-Muziris Biennale (every two years)']]},
+chennai:{iata:'MAA',sub:'India · The Manali refinery and the Ennore–Kattupalli port belt',
+ tips:[['Getting there','Chennai International (MAA).'],['Where to stay','Egmore or T. Nagar in the centre.'],['Industry trip','Manali, Ennore and Kattupalli line the coast north of the city, 10–20 km from the centre.'],['Getting around','Chennai Metro, suburban trains and taxis.']],
+ ev:[['Dec–Jan','The Margazhi music season'],['January','Pongal']]},
+visakhapatnam:{iata:'VTZ',sub:'India · HPCL\'s Visakh refinery, the port and a strategic crude reserve',
+ tips:[['Getting there','Visakhapatnam Airport (VTZ).'],['Where to stay','Beach Road, along RK Beach.'],['Industry trip','The refinery and terminals ring the inner harbour; Gangavaram port is just to the south.'],['Getting around','Taxis and auto-rickshaws.']],
+ ev:[['December','Navy Day displays at RK Beach']]},
+newdelhi:{iata:'DEL',sub:'India · The capital\'s fuel terminals, with the Panipat and Mathura refineries a couple of hours away',
+ tips:[['Getting there','Indira Gandhi International (DEL).'],['Where to stay','Aerocity, next to the airport, or central Delhi.'],['Industry trip','Panipat is about 90 km north on NH 44; Mathura about 150 km south by the Yamuna Expressway.'],['Getting around','The Delhi Metro, including the Airport Express line.']],
+ ev:[['Oct–Nov','Diwali'],['November','India International Trade Fair at Bharat Mandapam']]},
+novorossiysk:{iata:'AAQ',sub:'Russia · The Black Sea crude port: Sheskharis and the CPC marine terminal',
+ tips:[['Before you go','Check your government\'s travel advice for Russia and whether the nearest airports are open before planning a trip.'],['Getting there','Anapa (AAQ) is about 50 km away; Krasnodar (KRR) is about 2 hours by road.'],['Industry trip','Sheskharis is on the east side of Tsemes Bay; the CPC terminal is at Yuzhnaya Ozereyevka, about 15 km south-west.'],['Where to stay','The city centre, near the seafront.']],
+ ev:[['September','City Day, on the anniversary of the city\'s 1943 liberation']]},
+tianjin:{iata:'TSN',sub:'China · Bohai Bay crude, LNG and national reserves around Nangang and Dagang',
+ tips:[['Getting there','Tianjin Binhai (TSN), or Beijing\'s airports and about 30 minutes by high-speed train.'],['Where to stay','Along the Hai River in central Tianjin, or Binhai for the port.'],['Industry trip','The Nangang industrial zone and Dagang are south-east of Binhai, around 50 km from the centre.'],['Getting around','Metro, high-speed rail to Beijing, and taxis.']],
+ ev:[['June','Summer Davos (held in Tianjin or Dalian in alternate years)']]},
+puertolacruz:{iata:'BLA',sub:'Venezuela · The Puerto La Cruz refinery and the José crude terminal',
+ tips:[['Before you go','Check your government\'s travel advice for Venezuela before planning a trip.'],['Getting there','General José Antonio Anzoátegui International at Barcelona (BLA), about 20 km away.'],['Industry trip','The refinery and Guaraguao terminal are in the city; the José complex is about 30 km west along the coast.'],['Where to stay','Lechería, between Barcelona and Puerto La Cruz.']],
+ ev:[['Feb–Mar','Carnival']]},
+santos:{iata:'GRU',sub:'Brazil · Latin America\'s busiest port, with the Alemoa terminals and the Cubatão refinery',
+ tips:[['Getting there','São Paulo Guarulhos (GRU), about 2 hours by road down the Serra do Mar.'],['Where to stay','Gonzaga, on the beachfront.'],['Industry trip','The Alemoa tank farms are on the port\'s right bank; the Cubatão refinery is inland at the foot of the escarpment; Ilha Barnabé is across the channel.'],['Getting around','The VLT light rail, buses, and ferries across to Guarujá.']],
+ ev:[['Feb–Mar','Carnival']]},
+coatzacoalcos:{iata:'MTT',sub:'Mexico · The Pajaritos, Cangrejera and Morelos petrochemical complexes',
+ tips:[['Getting there','Minatitlán/Coatzacoalcos National Airport (MTT), about 30 minutes away, with flights from Mexico City.'],['Where to stay','Near the malecón, the seafront promenade.'],['Industry trip','Pajaritos, Cangrejera and Morelos sit together south-east of the city, across the Coatzacoalcos River.'],['Getting around','Taxis.']],
+ ev:[['Feb–Mar','Carnival']]},
+edmonton:{iata:'YEG',sub:'Canada · Refinery Row and the hub where Alberta\'s pipelines meet',
+ tips:[['Getting there','Edmonton International (YEG), about 30 minutes south of downtown.'],['Where to stay','Downtown, or Old Strathcona around Whyte Avenue.'],['Industry trip','Refinery Row and the big pipeline terminals are in Strathcona County, just east of the city; Fort Saskatchewan is further north-east.'],['Getting around','A car is easiest; the LRT covers the centre.']],
+ ev:[['July','K-Days'],['August','Edmonton Folk Music Festival and the Fringe Festival']]}
+};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n>=1000?(n/1000).toFixed(n>=10000?0:1)+' million bbl':Math.round(n)+' thousand bbl';
+const C=D.cities;let marker='';
+{
+const M=D.map,w=$('world');
+const off={rotterdam:[-8,-10,'end'],antwerp:[-8,16,'end'],hamburg:[8,-8,'start'],fujairah:[6,-14,'start'],abudhabi:[-8,18,'end'],kuwait:[-8,-10,'end'],jamnagar:[10,-4,'start'],mumbai:[-8,12,'end'],newdelhi:[10,-8,'start'],mangaluru:[-8,13,'end'],kochi:[-8,16,'end'],chennai:[8,10,'start'],visakhapatnam:[8,2,'start'],houston:[9,5,'start'],singapore:[9,5,'start'],brisbane:[-8,4,'end']};
+w.innerHTML='<defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a6a8e"/><stop offset="1" stop-color="#16405a"/></linearGradient></defs>'+
+ `<path d="${M.sphere}" fill="url(#sg)"/><path d="${M.land}" fill="#0d2c3f" transform="translate(3,4)" opacity=".45"/><path d="${M.land}" fill="#f4ebd9" stroke="#d9c9a7" stroke-width=".6"/>`+
+ C.map(c=>{const o=off[c.id]||[8,4,'start'],r=4+Math.sqrt(c.count)*1.1;return `<g class="pin" tabindex="0" role="link" data-id="${c.id}" aria-label="${esc(c.name)}"><circle cx="${c.x}" cy="${c.y}" r="${r.toFixed(1)}" fill="#e07a5f33"/><circle class="dot" cx="${c.x}" cy="${c.y}" r="4.2"/><text x="${c.x+o[0]}" y="${c.y+o[1]}" text-anchor="${o[2]}">${esc(c.name)}</text></g>`}).join('');
+w.addEventListener('click',e=>{const g=e.target.closest('.pin');if(g)location.hash=g.dataset.id});
+w.addEventListener('keydown',e=>{const g=e.target.closest('.pin');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();location.hash=g.dataset.id}});
+const srt=[...C].sort((a,b)=>a.name.localeCompare(b.name));
+$('list').innerHTML=srt.map(c=>`<a class="city" href="#${c.id}"><b>${esc(c.name)}</b><small>${c.count} facilities</small><small style="grid-column:1/-1">${esc(c.country)} · ${c.clusters?c.clText:'within '+c.r+' km'}</small></a>`).join('');
+
+function city(c){
+  const I=INFO[c.id];
+  $('cName').textContent=c.name;$('cSub').textContent=I.sub;
+  figs(c,null);
+  $('clTabs').innerHTML=c.clusters?c.clusters.map((k,i)=>`<button type="button" role="tab" aria-selected="${i===0}" data-k="${i}">${esc(k.name)} · ${k.count}</button>`).join(''):'';
+  $('clTabs').style.display=c.clusters?'flex':'none';
+  loadFacilities(c);
+  $('tips').innerHTML=I.tips.map(t=>`<div><h3>${esc(t[0])}</h3><p>${esc(t[1])}</p></div>`).join('');
+  $('ev').innerHTML=I.ev.map(e=>`<div><b class="m">${esc(e[0])}</b><span>${esc(e[1])}</span></div>`).join('');
+  links(c);
+}
+function show(k,label){
+  cur=k;cur.label=label;
+  
+  $('ops').innerHTML=k.ops.map(o=>`<div><span>${esc(o[0])}</span><span class="n" style="text-align:right">${(o[1]/1000).toFixed(1)}m bbl</span><span class="bar"><i style="width:${(o[1]/(k.ops[0]?k.ops[0][1]:1)*100).toFixed(1)}%"></i></span></div>`).join('')||'<p class="note">No published capacity nearby.</p>';
+  $('facT').innerHTML=k.fac.map((f,i)=>`<tr data-i="${i}"><td>${esc(f.n)}<br><span class="note">${esc(f.o||'Operator not linked')}</span></td><td class="n">${f.d}</td><td class="n">${f.c?Math.round(f.c).toLocaleString():'–'}</td></tr>`).join('');
+  radar(k,-1);
+}
+function radar(c,sel){
+  const S=560,cx=S/2,cy=S/2,R=S/2-44,k=R/c.r;
+  const rings=[c.r/4,c.r/2,c.r*3/4,c.r];
+  let h=`<circle cx="${cx}" cy="${cy}" r="${R+40}" fill="light-dark(#eaf2f5,#16323f)" style="fill:var(--sand)"/>`+rings.map(r=>`<circle class="ring" cx="${cx}" cy="${cy}" r="${(r*k).toFixed(1)}"/><text class="rl" x="${cx+7}" y="${(cy-r*k+15).toFixed(1)}">${Math.round(r)} km</text>`).join('')+
+   `<line x1="${cx}" y1="${cy-R}" x2="${cx}" y2="${cy+R}" class="ring"/><line x1="${cx-R}" y1="${cy}" x2="${cx+R}" y2="${cy}" class="ring"/><text class="rl" x="${cx}" y="${cy-R-14}" text-anchor="middle" style="font-weight:700">N</text>`;
+  const pts=c.fac.map((f,i)=>{const a=f.b*Math.PI/180,x=cx+Math.sin(a)*f.d*k,y=cy-Math.cos(a)*f.d*k,r=f.c?4+Math.sqrt(f.c)/7:4;return {f,i,x,y,r}});
+  h+=pts.slice().reverse().map(p=>`<g class="fac${p.i===sel?' sel':''}" data-i="${p.i}" tabindex="0" aria-label="${esc(p.f.n)}, ${p.f.d} km"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${Math.min(p.r,30).toFixed(1)}" fill="${p.f.k==='process'?'var(--sea)':'var(--terra)'}" fill-opacity=".85" stroke="var(--card)" stroke-width="1.5"/></g>`).join('');
+  h+=`<rect x="${cx-6}" y="${cy-6}" width="12" height="12" fill="var(--ink)" transform="rotate(45 ${cx} ${cy})"/><text class="tip" x="${cx-12}" y="${cy-12}" text-anchor="end">${esc(c.label||c.name)} centre</text>`;
+  if(sel>=0){const p=pts[sel],left=p.x>S*.6;h+=`<text class="tip" x="${(p.x+(left?-p.r-6:p.r+6)).toFixed(1)}" y="${(p.y+4).toFixed(1)}" text-anchor="${left?'end':'start'}">${esc(p.f.n.length>34?p.f.n.slice(0,33)+'…':p.f.n)}</text>`}
+  $('radar').innerHTML=h;
+  document.querySelectorAll('#facT tr').forEach(r=>r.classList.toggle('sel',+r.dataset.i===sel));
+}
+let cur=null,curCity=null;
+function pick(i){radar(cur,i);const r=document.querySelector(`#facT tr[data-i="${i}"]`);if(r)r.scrollIntoView({block:'nearest'})}
+$('radar').addEventListener('click',e=>{const g=e.target.closest('.fac');if(g)pick(+g.dataset.i)});
+$('radar').addEventListener('keydown',e=>{const g=e.target.closest('.fac');if(g&&e.key==='Enter')pick(+g.dataset.i)});
+$('facT').addEventListener('click',e=>{const r=e.target.closest('tr');if(r)radar(cur,+r.dataset.i)});
+$('clTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!curCity)return;const i=+b.dataset.k;if(!curPriv)return;const k=merged(curCity,curPriv,i);$('clTabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));show(k,k.name)});
+function links(c){
+  const I=INFO[c.id],from=($('from').value||'').toUpperCase().replace(/[^A-Z]/g,'');
+  const d=$('when').value?new Date($('when').value+'T00:00'):null;
+  const dd=d?String(d.getDate()).padStart(2,'0')+String(d.getMonth()+1).padStart(2,'0'):'';
+  const m=marker?'marker='+encodeURIComponent(marker):'';
+  $('flyLink').href=from&&dd?`https://www.aviasales.com/search/${from}${dd}${I.iata}1${m?'?'+m:''}`:`https://www.aviasales.com/${m?'?'+m:''}`;
+  $('hotLink').href=`https://search.hotellook.com/?destination=${encodeURIComponent(c.name)}${m?'&'+m:''}`;
+  $('affNote').textContent=marker?`Flights go to ${I.iata}.`:`Flights go to ${I.iata}.`;
+}
+['from','when'].forEach(i=>$(i).addEventListener('input',()=>{try{localStorage.setItem('pc_'+i,$(i).value)}catch(e){}if(curCity)links(curCity)}));
+try{$('from').value=localStorage.getItem('pc_from')||'';$('when').value=localStorage.getItem('pc_when')||''}catch(e){}
+$('setBtn').addEventListener('click',()=>{$('marker').value=marker;$('setDlg').showModal()});
+$('saveSet').addEventListener('click',async()=>{const v=$('marker').value.trim().replace(/[^\w-]/g,'');$('setMsg').textContent='Saving…';
+  try{await window.PCF.saveMarker(v);marker=v;$('setMsg').textContent='';$('setDlg').close();if(curCity)links(curCity)}catch(e){$('setMsg').textContent='Could not save: '+(e.code||e)}});
+$('usersBtn').addEventListener('click',()=>{$('usersDlg').showModal();loadUsers()});
+$('usersClose').addEventListener('click',()=>$('usersDlg').close());
+async function loadUsers(){
+  $('usersNote').textContent='Loading…';$('usersT').innerHTML='';
+  let L=[];try{L=await window.PCF.listUsers()}catch(e){$('usersNote').textContent='Could not load users: '+(e.code||e);return}
+  $('usersNote').textContent=L.length+' signed-in user'+(L.length===1?'':'s')+'. Turning access off hides facility data from that account.';
+  const d=t=>t?new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'–';
+  $('usersT').innerHTML=L.map(u=>`<tr><td>${esc(u.name||'')}<br><span class="note">${esc(u.email||u.id)}</span></td><td>${d(u.lastSeen)}</td><td class="n"><button class="btn${u.blocked?'':' alt'}" data-uid="${esc(u.id)}" data-b="${u.blocked?1:0}" type="button" style="min-height:36px;padding:6px 12px">${u.blocked?'Off · turn on':'On · turn off'}</button></td></tr>`).join('');
+}
+$('usersT').addEventListener('click',async e=>{const b=e.target.closest('button[data-uid]');if(!b)return;b.disabled=true;
+  try{await window.PCF.setBlocked(b.dataset.uid,b.dataset.b!=='1');loadUsers()}catch(err){b.disabled=false;$('usersNote').textContent='Could not change access: '+(err.code||err)}});
+
+const TOPNAME=s=>s.replace(/ (Limited|Ltd\.?|N\.V\.|B\.V\.|Inc\.|L\.P\.|PJSC|GmbH|Pte\. Ltd\.|K\.S\.C\.P\.|S\.A\.|LLC)$/,'');
+function figs(c,p){
+  const a=[[c.count,c.clusters?'facilities '+c.clText:'facilities within '+c.r+' km']];
+  if(p){const ops=p.ops||[],top=ops[0];a.push([fmt(p.cap||0).replace(' bbl',''),'barrels of published capacity']);if(top)a.push([esc(TOPNAME(top[0])),'largest operator'])}
+  $('cFigs').innerHTML=a.map(f=>`<div class="fig"><b>${f[0]}</b><span>${f[1]}</span></div>`).join('');
+}
+let curPriv=null;const privCache={};
+function merged(c,p,i){
+  if(c.clusters){const pc=(p.clusters||[])[i]||{};return Object.assign({},c.clusters[i],pc)}
+  return Object.assign({},c,{ops:p.ops||[],fac:p.fac||[],cap:p.cap||0});
+}
+function lock(title,msg,btn){
+  $('facGrid').style.display='none';$('lockBox').style.display='';
+  $('lockH').textContent=title;$('lockP').textContent=msg;$('lockBtn').style.display=btn?'':'none';
+}
+async function loadFacilities(c){
+  curPriv=null;figs(c,null);
+  const F=window.PCF;
+  if(!F||!F.ready){lock('Radar','Loading…',false);return}
+  if(!F.configured){lock('Radar','Facility data is not connected yet.',false);return}
+  if(!F.user){lock('Radar','Sign in with Google to see the refineries and terminals around '+c.name+', who runs them, and how far they are from the centre.',true);return}
+  lock('Radar','Loading facilities…',false);
+  let p=privCache[c.id];
+  if(!p){F.denied=false;try{p=await F.getCity(c.id)}catch(e){p=null;F.denied=String(e.code||'').includes('permission')}
+    if(curCity!==c)return;
+    if(!p){lock('Radar',F.denied?'Facility data is not available for this account.':'Facility data for '+c.name+' could not be loaded. Try again later.',false);return}
+    privCache[c.id]=p}
+  curPriv=p;$('lockBox').style.display='none';$('facGrid').style.display='';
+  figs(c,p);
+  const k=merged(c,p,0);show(k,c.clusters?k.name:c.name);
+  if(c.clusters)$('clTabs').querySelectorAll('button').forEach((x,i)=>x.setAttribute('aria-selected',i===0));
+}
+function authUI(){
+  const F=window.PCF,b=$('authBtn');
+  if(!F||!F.ready||!F.configured){b.style.display='none';return}
+  b.style.display='';b.textContent=F.user?'Sign out':'Sign in';
+  $('setBtn').style.display=F.isAdmin?'':'none';$('usersBtn').style.display=F.isAdmin?'':'none';
+  if(F.marker!==undefined&&F.marker!==marker){marker=F.marker||'';if(curCity)links(curCity)}
+}
+$('authBtn').addEventListener('click',()=>{const F=window.PCF;if(!F)return;F.user?F.signOut():F.signIn()});
+$('lockBtn').addEventListener('click',()=>{const F=window.PCF;if(F)F.signIn()});
+addEventListener('pcf-change',()=>{authUI();if(!window.PCF.user){for(const k in privCache)delete privCache[k]}if(curCity)loadFacilities(curCity)});
+function route(){
+  const h=location.hash.slice(1),c=C.find(x=>x.id===h);
+  $('home').style.display=c?'none':'';$('cityView').style.display=c?'block':'none';
+  if(c){curCity=c;city(c);scrollTo(0,0)}else{cur=null;curCity=null}
+}
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
