@@ -70,7 +70,7 @@ nav a:hover,nav button:hover,nav a:focus-visible,nav button:focus-visible{backgr
     </div>
     <div>
       <div class="list" id="list"></div>
-      <p class="note" style="margin-top:12px">Facility counts and capacity from TankBazaar terminals build V654, within each city's radius. Capacity counts only facilities with a published figure.</p>
+      <p class="note" style="margin-top:12px">Facility counts from TankBazaar within each city's radius. Sign in to see the facilities on each city's radar.</p>
     </div>
   </div>
 </div></section>
@@ -227,7 +227,8 @@ if(api.configured){
     async function adminCheck(){try{await getDoc(doc(db,'admin','probe'));return true}catch(e){return false}}
     api.signIn=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>console.warn(e.code||e));
     api.signOut=()=>signOut(auth);
-    api.getCity=async id=>{const s=await getDoc(doc(db,'cityFacilities',id));return s.exists()?s.data():null};
+    const opsArr=o=>(o||[]).map(x=>Array.isArray(x)?x:[x.n,x.v]);
+    api.getCity=async id=>{const s=await getDoc(doc(db,'cityFacilities',id));if(!s.exists())return null;const p=s.data();p.ops=opsArr(p.ops);(p.clusters||[]).forEach(z=>z.ops=opsArr(z.ops));return p};
     onAuthStateChanged(auth,async u=>{api.user=u;api.isAdmin=false;if(u){await track(u);api.isAdmin=await adminCheck()}api.ready=true;fire()});
   }catch(e){console.warn('Firebase failed to load',e);api.configured=false;api.ready=true;fire()}
 }else{api.ready=true;fire()}
