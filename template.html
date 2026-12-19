@@ -46,6 +46,8 @@ nav a:hover,nav button:hover,nav a:focus-visible,nav button:focus-visible{backgr
 .hero p.lede{max-width:56ch;color:#d9e3e8;margin:0 0 18px}
 #world{width:100%;height:auto;display:block}
 .pin{cursor:pointer}
+.pin.nolab text{display:none}.pin.nolab:hover text,.pin.nolab:focus text{display:block}
+.pin text{font-size:14px}
 .pin circle.dot{fill:var(--terra);stroke:#fff8ec;stroke-width:1.6}
 .pin text{font:600 15px Inter,sans-serif;fill:#fff8ec;paint-order:stroke;stroke:#1b4965;stroke-width:3px}
 .pin:hover circle.dot,.pin:focus-visible circle.dot{fill:#ffb59e}
@@ -104,6 +106,12 @@ nav a:hover,nav button:hover,nav a:focus-visible,nav button:focus-visible{backgr
 .tip{font:600 18px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:4px}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 12px}.tabs button{min-height:44px;padding:8px 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}.tabs button[aria-selected=true]{background:var(--sea);color:#f4ebd9;border-color:var(--sea)}
 .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}
+.poi text{font:700 14px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.poi:focus-visible{outline:none}.poi:focus-visible path,.poi:focus-visible rect{stroke:var(--terra);stroke-width:3}
+.poiL{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:2px;font-size:14px}
+.poiL li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line)}
+.poiL .n{color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.poiL h3{font-size:14px;margin:12px 0 0;color:var(--mute);font-weight:600}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;padding:6px 8px;border-bottom:1px solid var(--line)}
@@ -142,7 +150,8 @@ a.btn.alt{background:var(--sea);color:#f4ebd9}
       <h2>Radar</h2>
       <div id="clTabs" class="tabs" role="tablist"></div>
       <svg id="radar" viewBox="0 0 560 560" role="img" aria-label="Facilities by distance and direction from the city centre"></svg>
-      <div class="legend"><span><i style="background:var(--terra)"></i>Storage terminal</span><span><i style="background:var(--sea)"></i>Refinery or process plant</span><span>Dot size follows capacity · north is up</span></div>
+      <div class="legend"><span><i style="background:var(--terra)"></i>Storage terminal</span><span><i style="background:var(--sea)"></i>Refinery or process plant</span><span><svg width="14" height="14" viewBox="-10 -10 20 20" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><path d="M0,-9C1,-9 1.5,-8 1.5,-6.5V-2.5L9,1.5V3.5L1.5,1.5V6L4,8V9.5L0,8.5L-4,9.5V8L-1.5,6V1.5L-9,3.5V1.5L-1.5,-2.5V-6.5C-1.5,-8 -1,-9 0,-9Z" fill="var(--ink)"/></svg>Airport</span><span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style="vertical-align:-1px;margin-right:6px"><rect x="1" y="1" width="10" height="10" rx="2" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/></svg>Port</span><span>Dot size follows capacity · north is up</span></div>
+      <ul class="poiL" id="poiL" aria-label="Airports and ports"></ul>
     </div>
     <div class="panel">
       <h2>Biggest operators nearby</h2>
@@ -280,7 +289,7 @@ buenosaires:{iata:'EZE',sub:'Argentina · Dock Sud on the Riachuelo, with the La
  tips:[['Getting there','Ezeiza International (EZE) for long-haul flights; Aeroparque (AEP) for regional ones.'],['Where to stay','Palermo or Recoleta.'],['Industry trip','Dock Sud is just across the Riachuelo from La Boca; La Plata and Ensenada are about an hour south-east.'],['Getting around','The Subte metro and city buses, paid with a SUBE card.']],
  ev:[['August','Tango BA Festival y Mundial']]},
 lagos:{iata:'LOS',sub:'Nigeria · Apapa tank farms and the Dangote refinery at Lekki',
- tips:[['Getting there','Murtala Muhammed International (LOS).'],['Where to stay','Victoria Island or Ikoyi.'],['Industry trip','Apapa\'s depots line the port; the Dangote refinery is in the Lekki Free Zone, around 40 km east of the centre.'],['Getting around','Traffic is heavy: allow plenty of time and use ride-hailing or a hired driver.']],
+ tips:[['Getting there','Murtala Muhammed International (LOS).'],['Where to stay','Victoria Island or Ikoyi.'],['Industry trip','Apapa\'s depots line the port; the Dangote refinery and fertiliser plant are in the Lekki Free Zone, about 70 km east of the centre.'],['Getting around','Traffic is heavy: allow plenty of time and use ride-hailing or a hired driver.']],
  ev:[['October','Lagos Fashion Week'],['December','Festive-season concerts across the city']]},
 durban:{iata:'DUR',sub:'South Africa · Island View tank farms and the south Durban refineries',
  tips:[['Getting there','King Shaka International (DUR), about 35 km north of the city.'],['Where to stay','Umhlanga or the beachfront Golden Mile.'],['Industry trip','Island View on the harbour holds most of the tank farms; SAPREF and Engen are in the south Durban basin.'],['Getting around','Ride-hailing is the easiest way between the beachfront, the port and the south basin.']],
@@ -317,8 +326,85 @@ coatzacoalcos:{iata:'MTT',sub:'Mexico · The Pajaritos, Cangrejera and Morelos p
  ev:[['Feb–Mar','Carnival']]},
 edmonton:{iata:'YEG',sub:'Canada · Refinery Row and the hub where Alberta\'s pipelines meet',
  tips:[['Getting there','Edmonton International (YEG), about 30 minutes south of downtown.'],['Where to stay','Downtown, or Old Strathcona around Whyte Avenue.'],['Industry trip','Refinery Row and the big pipeline terminals are in Strathcona County, just east of the city; Fort Saskatchewan is further north-east.'],['Getting around','A car is easiest; the LRT covers the centre.']],
- ev:[['July','K-Days'],['August','Edmonton Folk Music Festival and the Fringe Festival']]}
+ ev:[['July','K-Days'],['August','Edmonton Folk Music Festival and the Fringe Festival']]},
+neworleans:{iata:'MSY',sub:'USA · Mississippi River refineries and the Gulf Coast oil trade',
+ tips:[['Getting there','Louis Armstrong New Orleans International (MSY), about 25 minutes from downtown.'],['Where to stay','The French Quarter or the Warehouse District.'],['Industry trip','Refineries line the Mississippi upriver and downriver of the city, at Norco, Chalmette and Belle Chasse.'],['Getting around','Streetcars in town; a car for the river parishes.']],
+ ev:[['Feb–Mar','Mardi Gras'],['Apr–May','New Orleans Jazz & Heritage Festival']]},
+losangeles:{iata:'LAX',sub:'USA · Refinery row in the South Bay and the twin ports of Los Angeles and Long Beach',
+ tips:[['Getting there','Los Angeles International (LAX), close to the refineries in El Segundo and Torrance.'],['Where to stay','Long Beach or Manhattan Beach, close to the port and refineries.'],['Industry trip','El Segundo, Torrance, Carson and Wilmington sit between LAX and the ports.'],['Getting around','A car; the Metro A Line links downtown and Long Beach.']],
+ ev:[['April','Grand Prix of Long Beach']]},
+riodejaneiro:{iata:'GIG',sub:'Brazil · Petrobras\'s home city and the Duque de Caxias refinery on Guanabara Bay',
+ tips:[['Getting there','Rio de Janeiro–Galeão International (GIG).'],['Where to stay','Copacabana, Ipanema or Botafogo.'],['Industry trip','The Duque de Caxias refinery (REDUC) is about 25 km north of the centre, on Guanabara Bay.'],['Getting around','Metro and ride-hailing; avoid driving into unfamiliar areas.']],
+ ev:[['Feb–Mar','Carnival'],['31 Dec','New Year\'s Eve on Copacabana beach']]},
+cartagena:{iata:'CTG',sub:'Colombia · The Reficar refinery and Mamonal industrial zone beside a walled colonial city',
+ tips:[['Getting there','Rafael Núñez International (CTG), next to the old city.'],['Where to stay','Inside the walled city or in Getsemaní.'],['Industry trip','The refinery and terminals are in the Mamonal zone, along the bay south of the city.'],['Getting around','Walk the old city; taxis for Mamonal.']],
+ ev:[['January','Hay Festival Cartagena']]},
+stavanger:{iata:'SVG',sub:'Norway · The capital of the North Sea oil industry',
+ tips:[['Getting there','Stavanger Airport Sola (SVG), about 15 km from the centre.'],['Where to stay','Around the harbour (Vågen) and the old town.'],['Industry trip','The Norwegian Petroleum Museum is on the harbour; the Kårstø gas plant and Sola terminal are nearby.'],['Getting around','Walk the centre; buses and ferries beyond.']],
+ ev:[['August','ONS energy conference (even years)'],['Summer','Pulpit Rock hike season']]},
+marseille:{iata:'MRS',sub:'France · The Fos and Lavéra refinery and terminal complex on the Mediterranean',
+ tips:[['Getting there','Marseille Provence Airport (MRS), between the city and Fos.'],['Where to stay','The Vieux-Port.'],['Industry trip','Lavéra and the Étang de Berre refineries are about 40 km west; Fos-sur-Mer port is further on.'],['Getting around','Metro and trams in the city; a car for Fos and Lavéra.']],
+ ev:[['July','Marseille Jazz des cinq continents']]},
+baku:{iata:'GYD',sub:'Azerbaijan · The original oil-boom city on the Caspian',
+ tips:[['Getting there','Heydar Aliyev International (GYD).'],['Where to stay','The Old City (Icherisheher) or along the seaside boulevard.'],['Industry trip','Yanar Dag, the "burning mountain", and the Ateshgah fire temple are a short drive north-east.'],['Getting around','Metro, taxis and ride-hailing.']],
+ ev:[['September','Azerbaijan Grand Prix (Formula 1 street race)']]},
+doha:{iata:'DOH',sub:'Qatar · The capital of the world\'s LNG trade, with Ras Laffan to the north',
+ tips:[['Getting there','Hamad International (DOH).'],['Where to stay','West Bay or the Corniche.'],['Industry trip','Ras Laffan Industrial City is about 80 km north; access needs a permit, so view it on organised visits only.'],['Getting around','Doha Metro and ride-hailing.']],
+ ev:[['18 Dec','Qatar National Day']]},
+muscat:{iata:'MCT',sub:'Oman · Old Muscat, with the Sohar refinery and port up the coast',
+ tips:[['Getting there','Muscat International (MCT).'],['Where to stay','Muttrah, Qurum or Al Khuwair.'],['Industry trip','Mina Al Fahal terminal is in Muscat; Sohar port and refinery are about 2 hours north-west by road.'],['Getting around','A car or taxis.']],
+ ev:[['Jan–Feb','Muscat Nights winter festival']]},
+karachi:{iata:'KHI',sub:'Pakistan · The country\'s oil port, refineries and Keamari terminals',
+ tips:[['Before you go','Check your government\'s travel advice for Pakistan before planning a trip.'],['Getting there','Jinnah International (KHI).'],['Industry trip','Keamari oil terminals sit on the harbour; the refineries are at Korangi and Port Qasim, to the east.'],['Getting around','Arranged cars or ride-hailing.']],
+ ev:[['Feb–Mar','Karachi Literature Festival']]},
+yokohama:{iata:'HND',sub:'Japan · Tokyo Bay refineries, famous for factory night views',
+ tips:[['Getting there','Tokyo Haneda (HND), about 30 minutes away.'],['Where to stay','Minato Mirai in Yokohama.'],['Industry trip','Evening "factory night-view" cruises run past the Kawasaki and Negishi refineries.'],['Getting around','Trains: JR and the Keikyu line link Haneda, Kawasaki and Yokohama.']],
+ ev:[['Year-round','Factory night-view boat cruises']]},
+ulsan:{iata:'USN',sub:'South Korea · Korea\'s industrial capital, with one of the world\'s largest refineries',
+ tips:[['Getting there','Ulsan Airport (USN) for domestic flights, or Busan Gimhae (PUS) about an hour away; Ulsan KTX station for trains from Seoul.'],['Where to stay','Near Samsan-dong or the Taehwa River.'],['Industry trip','The SK and S-Oil refineries and the Onsan oil terminals line the coast south of the city; the Hyundai shipyard is to the east.'],['Getting around','Buses and taxis.']],
+ ev:[['Year-round','The Taehwa River bamboo forest walk']]},
+alexandria:{iata:'HBE',sub:'Egypt · Mediterranean refineries and the new Library of Alexandria',
+ tips:[['Getting there','Borg El Arab International (HBE), about 45 km south-west; or Cairo and 3 hours by road or rail.'],['Where to stay','Along the Corniche.'],['Industry trip','The MIDOR and Amreya refineries and the El Dekheila port are on the west side of the city.'],['Getting around','Taxis and ride-hailing.']],
+ ev:[['Summer','Beach season along the Corniche']]},
+mombasa:{iata:'MBA',sub:'Kenya · East Africa\'s oil import gateway at Kipevu',
+ tips:[['Getting there','Moi International (MBA).'],['Where to stay','Nyali, north of the island, or the Old Town.'],['Industry trip','The Kipevu oil terminal and Shimanzi tank farms face Port Reitz, on the island\'s west side.'],['Getting around','Taxis, tuk-tuks and the Likoni ferry.']],
+ ev:[['November','Mombasa Carnival']]},
+perth:{iata:'PER',sub:'Australia · Western Australia\'s fuel hub at Kwinana',
+ tips:[['Getting there','Perth Airport (PER).'],['Where to stay','The CBD or Fremantle.'],['Industry trip','The Kwinana industrial strip, with the former refinery now an import terminal, is about 40 km south.'],['Getting around','Trains to Fremantle and Rockingham; a car for Kwinana.']],
+ ev:[['Feb–Mar','Perth Festival']]},
+haifa:{iata:'TLV',sub:'Israel · The Bazan refinery and tank farms on Haifa Bay, below Mount Carmel',
+ tips:[['Before you go','Check your government\'s travel advice for Israel before planning a trip.'],['Getting there','Ben Gurion Airport (TLV), about 1.5 hours by train or road.'],['Where to stay','The German Colony, at the foot of the Bahá\'í Gardens.'],['Industry trip','The refinery and port tank farms fill Haifa Bay, north-east of the city centre.']],
+ ev:[['December','Holiday of Holidays festival in Wadi Nisnas']]},
+dammam:{iata:'DMM',sub:'Saudi Arabia · Where Saudi oil began: Dhahran, Ras Tanura and Jubail',
+ tips:[['Getting there','King Fahd International (DMM).'],['Where to stay','The Al Khobar corniche.'],['Industry trip','Dammam Well No. 7, the first commercial oil well (1938), is in Dhahran next to Ithra; Ras Tanura and Jubail are closed industrial sites.'],['Getting around','A car or ride-hailing.']],
+ ev:[['Year-round','Exhibitions at Ithra (King Abdulaziz Center for World Culture)']]},
+kolkata:{iata:'CCU',sub:'India · Hooghly river terminals, with the Haldia refinery and port downriver',
+ tips:[['Getting there','Netaji Subhas Chandra Bose International (CCU).'],['Where to stay','Park Street or Ballygunge.'],['Industry trip','Budge Budge terminals are on the Hooghly south of the city; Haldia is about 3 hours by road.'],['Getting around','Metro, yellow taxis and ride-hailing.']],
+ ev:[['Sept–Oct','Durga Puja']]},
+guwahati:{iata:'GAU',sub:'India · Assam\'s oil gateway and the Guwahati refinery at Noonmati',
+ tips:[['Getting there','Lokpriya Gopinath Bordoloi International (GAU).'],['Where to stay','Along GS Road or near Pan Bazaar.'],['Industry trip','The Guwahati refinery at Noonmati, opened in 1962, was India\'s first public-sector refinery.'],['Getting around','Taxis and ride-hailing.']],
+ ev:[['January','Magh Bihu'],['April','Rongali Bihu']]},
+vadodara:{iata:'BDQ',sub:'India · The Gujarat refinery at Koyali and the petrochemical belt around it',
+ tips:[['Getting there','Vadodara Airport (BDQ), or Ahmedabad (AMD) about 2 hours by road.'],['Where to stay','Alkapuri or Sayajigunj.'],['Industry trip','The Koyali refinery and petrochemical plants are north-west of the city; Laxmi Vilas Palace is in town.'],['Getting around','Taxis and auto-rickshaws.']],
+ ev:[['Sept–Oct','Navratri garba nights']]},
+bilbao:{iata:'BIO',sub:'Spain · The Petronor refinery and the port on the Bilbao estuary',
+ tips:[['Getting there','Bilbao Airport (BIO), about 20 minutes from the city.'],['Where to stay','Casco Viejo or Abando.'],['Industry trip','The Petronor refinery is at Muskiz, about 20 km west near the outer port; the Guggenheim is in town.'],['Getting around','Metro Bilbao, trams and walking.']],
+ ev:[['August','Aste Nagusia (Semana Grande)']]},
+qingdao:{iata:'TAO',sub:'China · The Huangdao oil port and refinery across Jiaozhou Bay',
+ tips:[['Getting there','Qingdao Jiaodong International (TAO).'],['Where to stay','Near May Fourth Square or the Badaguan seafront.'],['Industry trip','The Huangdao oil terminals and refinery are across the bay, reached by the undersea tunnel.'],['Getting around','Metro and taxis.']],
+ ev:[['August','Qingdao International Beer Festival']]},
+stpetersburg:{iata:'LED',sub:'Russia · The Baltic city, with the Primorsk and Ust-Luga oil ports nearby',
+ tips:[['Before you go','Check your government\'s travel advice for Russia before planning a trip.'],['Getting there','Pulkovo Airport (LED).'],['Industry trip','Primorsk is about 140 km north-west and Ust-Luga about 130 km south-west of the city.'],['Getting around','Metro and taxis in the city.']],
+ ev:[['June','White Nights and the Scarlet Sails celebration']]},
+kualalumpur:{iata:'KUL',sub:'Malaysia · Home of Petronas, with Port Klang\'s terminals on the coast',
+ tips:[['Getting there','Kuala Lumpur International (KUL); the KLIA Ekspres train reaches the city in about 30 minutes.'],['Where to stay','KLCC, near the Petronas Twin Towers, or Bukit Bintang.'],['Industry trip','Port Klang\'s Westports and Northport terminals are about 40 km south-west.'],['Getting around','LRT, MRT, monorail and ride-hailing.']],
+ ev:[['31 Aug','Merdeka (National) Day']]},
+jakarta:{iata:'CGK',sub:'Indonesia · Tanjung Priok fuel terminals, with the Merak and Cilegon coast to the west',
+ tips:[['Getting there','Soekarno–Hatta International (CGK).'],['Where to stay','Menteng or the SCBD business district.'],['Industry trip','Tanjung Priok port and its fuel terminals are in the north; Merak and Cilegon are about 2 hours west by toll road.'],['Getting around','MRT, TransJakarta buses and ride-hailing; allow for heavy traffic.']],
+ ev:[['June–July','Jakarta Fair, around the city\'s anniversary on 22 June']]}
 };
+
+
 const BANNERS={kochi:1,mangaluru:1,mumbai:1,hamburg:1};
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -326,10 +412,31 @@ const fmt=n=>n>=1000?(n/1000).toFixed(n>=10000?0:1)+' million bbl':Math.round(n)
 const C=D.cities;let marker='';
 {
 const M=D.map,w=$('world');
-const off={rotterdam:[-8,-10,'end'],antwerp:[-8,16,'end'],hamburg:[8,-8,'start'],fujairah:[6,-14,'start'],abudhabi:[-8,18,'end'],kuwait:[-8,-10,'end'],jamnagar:[10,-4,'start'],mumbai:[-8,12,'end'],newdelhi:[10,-8,'start'],mangaluru:[-8,13,'end'],kochi:[-8,16,'end'],chennai:[8,10,'start'],visakhapatnam:[8,2,'start'],houston:[9,5,'start'],singapore:[9,5,'start'],brisbane:[-8,4,'end']};
+const off={rotterdam:[-8,-10,'end'],antwerp:[-8,16,'end'],hamburg:[8,-8,'start'],fujairah:[6,-14,'start'],abudhabi:[-8,18,'end'],kuwait:[-8,-10,'end'],jamnagar:[10,-4,'start'],mumbai:[-8,12,'end'],newdelhi:[10,-8,'start'],mangaluru:[-8,13,'end'],kochi:[-8,16,'end'],chennai:[8,10,'start'],visakhapatnam:[8,2,'start'],houston:[9,5,'start'],singapore:[9,5,'start'],brisbane:[-8,4,'end'],doha:[-8,12,'end'],muscat:[8,10,'start'],karachi:[8,-4,'start'],ulsan:[-8,4,'end'],yokohama:[8,4,'start'],marseille:[-8,10,'end'],stavanger:[-8,0,'end'],alexandria:[-8,12,'end'],losangeles:[-8,4,'end']};
 w.innerHTML='<defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a6a8e"/><stop offset="1" stop-color="#16405a"/></linearGradient></defs>'+
  `<path d="${M.sphere}" fill="url(#sg)"/><path d="${M.land}" fill="#0d2c3f" transform="translate(3,4)" opacity=".45"/><path d="${M.land}" fill="#f4ebd9" stroke="#d9c9a7" stroke-width=".6"/>`+
  C.map(c=>{const o=off[c.id]||[8,4,'start'],r=4+Math.sqrt(c.count)*1.1;return `<g class="pin" tabindex="0" role="link" data-id="${c.id}" aria-label="${esc(c.name)}"><circle cx="${c.x}" cy="${c.y}" r="${r.toFixed(1)}" fill="#e07a5f33"/><circle class="dot" cx="${c.x}" cy="${c.y}" r="4.2"/><text x="${c.x+o[0]}" y="${c.y+o[1]}" text-anchor="${o[2]}">${esc(c.name)}</text></g>`}).join('');
+
+(function placeLabels(){
+  const VW=1000,VH=520,FS=14,CH=FS*0.56,H=FS;
+  const pins=[...w.querySelectorAll('g.pin')].map(g=>{const d=g.querySelector('circle.dot');return {g,t:g.querySelector('text'),x:+d.getAttribute('cx'),y:+d.getAttribute('cy'),n:(C.find(c=>c.id===g.dataset.id)||{}).count||0}});
+  const boxes=pins.map(p=>({x0:p.x-5,y0:p.y-5,x1:p.x+5,y1:p.y+5,own:p}));
+  const cand=[[8,5,'start'],[-8,5,'end'],[0,-9,'middle'],[0,19,'middle'],[8,-5,'start'],[-8,-5,'end'],[8,15,'start'],[-8,15,'end'],[0,-22,'middle'],[0,32,'middle']];
+  const hit=(a,b)=>a.x0<b.x1&&a.x1>b.x0&&a.y0<b.y1&&a.y1>b.y0;
+  pins.sort((a,b)=>b.n-a.n);
+  for(const p of pins){
+    const wd=p.t.textContent.length*CH;let ok=null;
+    const pref=off[p.g.dataset.id];const list=pref?[pref,...cand]:cand;
+    for(const [dx,dy,an] of list){
+      const x0=an==='start'?p.x+dx:an==='end'?p.x+dx-wd:p.x-wd/2,y1=p.y+dy+3,bx={x0:x0-2,y0:y1-H,x1:x0+wd+2,y1};
+      if(bx.x0<4||bx.x1>VW-4||bx.y0<4||bx.y1>VH-4)continue;
+      if(boxes.some(b=>b.own!==p&&hit(bx,b)))continue;
+      ok=[dx,dy,an,bx];break;
+    }
+    if(ok){p.t.setAttribute('x',p.x+ok[0]);p.t.setAttribute('y',p.y+ok[1]);p.t.setAttribute('text-anchor',ok[2]);boxes.push(ok[3]);p.g.classList.remove('nolab')}
+    else{p.g.classList.add('nolab');p.t.setAttribute('x',p.x);p.t.setAttribute('y',p.y-10);p.t.setAttribute('text-anchor','middle')}
+  }
+})();
 w.addEventListener('click',e=>{const g=e.target.closest('.pin');if(g)location.hash=g.dataset.id});
 w.addEventListener('keydown',e=>{const g=e.target.closest('.pin');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();location.hash=g.dataset.id}});
 const srt=[...C].sort((a,b)=>a.name.localeCompare(b.name));
@@ -354,6 +461,27 @@ function show(k,label){
   $('facT').innerHTML=k.fac.map((f,i)=>`<tr data-i="${i}"><td>${esc(f.n)}<br><span class="note">${esc(f.o||'Operator not linked')}</span></td><td class="n">${f.d}</td><td class="n">${f.c?Math.round(f.c).toLocaleString():'–'}</td></tr>`).join('');
   radar(k,-1);
 }
+function hvk(a,b,c,e){const p=Math.PI/180,x=Math.sin((c-a)*p/2)**2+Math.cos(a*p)*Math.cos(c*p)*Math.sin((e-b)*p/2)**2;return 2*6371*Math.asin(Math.sqrt(x))}
+function brk(a,b,c,e){const p=Math.PI/180,y=Math.sin((e-b)*p)*Math.cos(c*p),x=Math.cos(a*p)*Math.sin(c*p)-Math.sin(a*p)*Math.cos(c*p)*Math.cos((e-b)*p);return (Math.atan2(y,x)/p+360)%360}
+const DIRS=['N','NE','E','SE','S','SW','W','NW'];
+function pois(k){const c=curCity||{},la=k.lat,lo=k.lng;
+  const a=(c.air||[]).map(x=>({t:'a',n:x.n,code:x.i,la:x.la,lo:x.lo,m:x.m})).concat((c.port||[]).map(x=>({t:'p',n:x.n,la:x.la,lo:x.lo,e:x.t==='e'})));
+  a.forEach(o=>{o.d=hvk(la,lo,o.la,o.lo);o.b=brk(la,lo,o.la,o.lo)});return a.sort((x,y)=>x.d-y.d)}
+const PLANE="M0,-9C1,-9 1.5,-8 1.5,-6.5V-2.5L9,1.5V3.5L1.5,1.5V6L4,8V9.5L0,8.5L-4,9.5V8L-1.5,6V1.5L-9,3.5V1.5L-1.5,-2.5V-6.5C-1.5,-8 -1,-9 0,-9Z";
+function poiSvg(c,cx,cy,k){const boxes=[[cx-150,cy-32,cx+150,cy-8]],out=[];
+  const hit=b=>boxes.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]);
+  const L=pois(c).filter(o=>o.d<=c.r).sort((x,y)=>(x.t==='a'?0:1)-(y.t==='a'?0:1));L.forEach(o=>{const a=o.b*Math.PI/180;o.x=cx+Math.sin(a)*o.d*k;o.y=cy-Math.cos(a)*o.d*k;boxes.push([o.x-8,o.y-8,o.x+8,o.y+8])});
+  L.forEach(o=>{const x=o.x,y=o.y;
+  let lbl=o.t==='a'?o.code:o.n.replace(/^Port of /,'').replace(/ \(.*\)$/,'');if(lbl.length>20)lbl=lbl.slice(0,19)+'…';
+  const w=lbl.length*8.6+4;let side=x>cx+60?-1:1,tb=null;
+  for(const sd of [side,-side]){const b=sd>0?[x+10,y-10,x+12+w,y+8]:[x-12-w,y-10,x-10,y+8];if(!hit(b)&&b[0]>2&&b[2]<558){tb=b;side=sd;break}}
+  if(tb)boxes.push(tb);
+  const g=o.t==='a'?`<path d="${PLANE}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(1.25)" fill="var(--ink)" stroke="var(--card)" stroke-width="1.2"/>`:`<rect x="${(x-6).toFixed(1)}" y="${(y-6).toFixed(1)}" width="12" height="12" rx="2" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/>`;
+  out.push(`<g class="poi" tabindex="0" aria-label="${o.t==='a'?'Airport':'Port'}: ${esc(o.n)}, ${Math.round(o.d)} km"><title>${esc(o.n)} · ${Math.round(o.d)} km</title>${g}${tb?`<text x="${(x+side*12).toFixed(1)}" y="${(y+5).toFixed(1)}" text-anchor="${side>0?'start':'end'}">${esc(lbl)}</text>`:''}</g>`)});
+  return out.join('')}
+function poiList(k){const P=pois(k);const row=o=>`<li><span aria-hidden="true">${o.t==='a'?'✈':'⚓'}</span><span>${esc(o.n)}${o.t==='a'?' · '+esc(o.code):''}${o.d>k.r?' <span class="note">· beyond the radar</span>':''}</span><span class="n">${o.d<1?'&lt;1 km':Math.round(o.d)+' km '+DIRS[Math.round(o.b/45)%8]}</span></li>`;
+  const A=P.filter(o=>o.t==='a'),Q=P.filter(o=>o.t==='p');
+  $('poiL').innerHTML=(A.length?'<li style="display:block;border:0"><h3>Airports</h3></li>'+A.map(row).join(''):'')+(Q.length?'<li style="display:block;border:0"><h3>Ports</h3></li>'+Q.map(row).join(''):'<li style="display:block;border:0"><h3>Ports</h3><span class="note">Inland city, no seaport</span></li>')}
 function radar(c,sel){
   const S=560,cx=S/2,cy=S/2,R=S/2-44,k=R/c.r;
   const rings=[c.r/4,c.r/2,c.r*3/4,c.r];
@@ -361,9 +489,11 @@ function radar(c,sel){
    `<line x1="${cx}" y1="${cy-R}" x2="${cx}" y2="${cy+R}" class="ring"/><line x1="${cx-R}" y1="${cy}" x2="${cx+R}" y2="${cy}" class="ring"/><text class="rl" x="${cx}" y="${cy-R-14}" text-anchor="middle" style="font-weight:700">N</text>`;
   const pts=c.fac.map((f,i)=>{const a=f.b*Math.PI/180,x=cx+Math.sin(a)*f.d*k,y=cy-Math.cos(a)*f.d*k,r=f.c?4+Math.sqrt(f.c)/7:4;return {f,i,x,y,r}});
   h+=pts.slice().reverse().map(p=>`<g class="fac${p.i===sel?' sel':''}" data-i="${p.i}" tabindex="0" aria-label="${esc(p.f.n)}, ${p.f.d} km"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${Math.min(p.r,30).toFixed(1)}" fill="${p.f.k==='process'?'var(--sea)':'var(--terra)'}" fill-opacity=".85" stroke="var(--card)" stroke-width="1.5"/></g>`).join('');
-  h+=`<rect x="${cx-6}" y="${cy-6}" width="12" height="12" fill="var(--ink)" transform="rotate(45 ${cx} ${cy})"/><text class="tip" x="${cx-12}" y="${cy-12}" text-anchor="end">${esc(c.label||c.name)} centre</text>`;
+  h+=poiSvg(c,cx,cy,k);
+  h+=`<rect x="${cx-6}" y="${cy-6}" width="12" height="12" fill="var(--ink)" transform="rotate(45 ${cx} ${cy})"/><text class="tip" x="${cx}" y="${cy-14}" text-anchor="middle">${esc(c.label||c.name)} centre</text>`;
   if(sel>=0){const p=pts[sel],left=p.x>S*.6;h+=`<text class="tip" x="${(p.x+(left?-p.r-6:p.r+6)).toFixed(1)}" y="${(p.y+4).toFixed(1)}" text-anchor="${left?'end':'start'}">${esc(p.f.n.length>34?p.f.n.slice(0,33)+'…':p.f.n)}</text>`}
   $('radar').innerHTML=h;
+  poiList(c);
   document.querySelectorAll('#facT tr').forEach(r=>r.classList.toggle('sel',+r.dataset.i===sel));
 }
 let cur=null,curCity=null;
