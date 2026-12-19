@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--sea:light-dark(#1b4965,#0e2a3b);--sea2:light-dark(#22597a,#133648);--sand:light-dark(#f4ebd9,#2a241b);--land:light-dark(#f4ebd9,#d9c9a7);--card:light-dark(#fffaf1,#221d16);--ink:light-dark(#1d2327,#f2ece0);--mute:light-dark(#5d646a,#b8ad99);--terra:#e07a5f;--line:light-dark(#e3d6bd,#3a3226)}
+:root{color-scheme:light;--sea:#174A73;--sea2:#087F8C;--sand:#F5F7FA;--land:#EAF0F6;--card:#FFFFFF;--ink:#172B4D;--mute:#526173;--terra:#e07a5f;--line:#DFE5EC;--glow-b:#8EEDB9;--glow:0 1px 2px rgba(23,43,77,.06),0 8px 18px rgba(23,43,77,.08),0 0 16px rgba(77,255,154,.38)}
 
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -165,7 +165,7 @@ addEventListener('hashchange',()=>set(false));})();</script>
 .fig span{font-size:13px;color:#c6d5dd}
 .grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px}
 @media (max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.panel{background:var(--card);border:1px solid var(--glow-b);border-radius:16px;padding:20px;box-shadow:var(--glow)}
 .panel h2{font-size:22px;margin-bottom:12px}
 #radar{width:100%;height:auto;display:block}
 .ring{fill:none;stroke:var(--line);stroke-width:1.2}
@@ -187,13 +187,13 @@ table{width:100%;border-collapse:collapse;font-size:15px}
 th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;padding:6px 8px;border-bottom:1px solid var(--line)}
 td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
 td.n{text-align:right;white-space:nowrap}
-tr.sel td{background:light-dark(#fbe3da,#3a2620)}
+tr.sel td{background:#E3F5EB}
 .lock{text-align:center;padding:40px 22px}.lock p{max-width:520px;margin:8px auto 18px;color:var(--mute)}
 .ops div{display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:4px 10px;align-items:center;margin-bottom:8px;font-size:14px}
 .ops .bar{grid-column:1/-1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
 .ops .bar i{display:block;height:100%;background:var(--sea)}
 .tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
-.tips div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.tips div{background:var(--card);border:1px solid var(--glow-b);border-radius:14px;padding:16px;box-shadow:var(--glow)}
 .tips h3{font-size:16px;margin-bottom:6px}
 .tips p{margin:0;font-size:15px}
 .ev{display:grid;gap:10px}
@@ -215,20 +215,19 @@ a.btn.alt{background:var(--sea);color:#f4ebd9}
     </div>
   </div></section>
 
-  <section class="band"><div class="wrap" id="lockBox" style="display:none"><div class="panel lock"><h2 id="lockH">Radar</h2><p id="lockP"></p><button class="btn" id="lockBtn" type="button" style="display:none">Sign in with Google</button></div></div><div class="wrap grid2" id="facGrid">
+  <section class="band"><div class="wrap" id="lockBox" style="display:none"><div class="panel lock"><h2 id="lockH">Listed Facilities</h2><p id="lockP"></p><button class="btn" id="lockBtn" type="button" style="display:none">Sign in with Google</button></div></div><div class="wrap grid2" id="facGrid">
     <div class="panel">
-      <h2>Radar</h2>
       <div id="clTabs" class="tabs" role="tablist"></div>
       <svg id="radar" viewBox="0 0 560 560" role="img" aria-label="Facilities by distance and direction from the city centre"></svg>
       <div class="legend"><span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><circle cx="7" cy="7" r="5.5" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><circle cx="7" cy="7" r="2" fill="var(--ink)"/></svg>City centre</span><span><i style="background:var(--terra)"></i>Storage terminal</span><span><i style="background:var(--sea)"></i>Refinery or process plant</span><span><svg width="14" height="14" viewBox="-10 -10 20 20" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><path d="M0,-9C1,-9 1.5,-8 1.5,-6.5V-2.5L9,1.5V3.5L1.5,1.5V6L4,8V9.5L0,8.5L-4,9.5V8L-1.5,6V1.5L-9,3.5V1.5L-1.5,-2.5V-6.5C-1.5,-8 -1,-9 0,-9Z" fill="var(--ink)"/></svg>Airport</span><span><svg width="14" height="14" viewBox="-10 -10 20 20" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><path d="M-9,1.5H9L6,7H-6.5ZM-4.5,-3.5H3V1.5H-4.5ZM-1,-8H1.8V-3.5H-1Z" fill="var(--ink)"/></svg>Port</span><span>North is up</span></div>
       <ul class="poiL" id="poiL" aria-label="Airports and ports"></ul>
     </div>
     <div class="panel">
-      <h2>Biggest operators nearby</h2>
-      <div class="ops" id="ops"></div>
-      <h2 style="margin-top:18px">Largest facilities</h2>
+      <h2>Listed Facilities</h2>
       <div class="scroll" style="max-height:360px;overflow-y:auto"><table><thead><tr><th>Facility</th><th class="n">km</th><th class="n">Capacity</th></tr></thead><tbody id="facT"></tbody></table></div>
       <p class="note">Capacity in thousand barrels where published; a dash means not published.</p>
+      <h2 style="margin-top:22px">Companies</h2>
+      <div class="ops" id="ops"></div>
     </div>
   </div></section>
 
@@ -543,7 +542,7 @@ const PLANE="M0,-9C1,-9 1.5,-8 1.5,-6.5V-2.5L9,1.5V3.5L1.5,1.5V6L4,8V9.5L0,8.5L-
 const SHIP="M-9,1.5H9L6,7H-6.5ZM-4.5,-3.5H3V1.5H-4.5ZM-1,-8H1.8V-3.5H-1Z";
 function poiSvg(c,cx,cy,k){return pois(c).filter(o=>o.d<=c.r).map(o=>{const a=o.b*Math.PI/180,x=(cx+Math.sin(a)*o.d*k).toFixed(1),y=(cy-Math.cos(a)*o.d*k).toFixed(1);
   return `<g class="poi" tabindex="0" aria-label="${o.t==='a'?'Airport':'Port'}: ${esc(o.n)}, ${Math.round(o.d)} km"><title>${esc(o.n)} · ${Math.round(o.d)} km</title><path d="${o.t==='a'?PLANE:SHIP}" transform="translate(${x} ${y}) scale(.83)" fill="var(--ink)" stroke="var(--card)" stroke-width="1.2"/></g>`}).join('')}
-function poiList(k){const P=pois(k);const row=o=>`<li><span aria-hidden="true">${o.t==='a'?'✈':'⚓'}</span><span>${esc(o.n)}${o.t==='a'?' · '+esc(o.code):''}${o.d>k.r?' <span class="note">· beyond the radar</span>':''}</span><span class="n">${o.d<1?'&lt;1 km':Math.round(o.d)+' km '+DIRS[Math.round(o.b/45)%8]}</span></li>`;
+function poiList(k){const P=pois(k);const row=o=>`<li><svg width="16" height="16" viewBox="-10 -10 20 20" aria-hidden="true" style="align-self:center"><path d="${o.t==='a'?PLANE:SHIP}" fill="var(--ink)"/></svg><span>${esc(o.n)}${o.t==='a'?' · '+esc(o.code):''}${o.d>k.r?' <span class="note">· beyond the radar</span>':''}</span><span class="n">${o.d<1?'&lt;1 km':Math.round(o.d)+' km '+DIRS[Math.round(o.b/45)%8]}</span></li>`;
   const A=P.filter(o=>o.t==='a'),Q=P.filter(o=>o.t==='p');
   $('poiL').innerHTML=(A.length?'<li style="display:block;border:0"><h3>Airports</h3></li>'+A.map(row).join(''):'')+(Q.length?'<li style="display:block;border:0"><h3>Ports</h3></li>'+Q.map(row).join(''):'<li style="display:block;border:0"><h3>Ports</h3><span class="note">Inland city, no seaport</span></li>')}
 function radar(c,sel){
@@ -610,14 +609,14 @@ function lock(title,msg,btn){
 async function loadFacilities(c){
   curPriv=null;figs(c,null);
   const F=window.PCF;
-  if(!F||!F.ready){lock('Radar','Loading…',false);return}
-  if(!F.configured){lock('Radar','Facility data is not connected yet.',false);return}
-  if(!F.user){lock('Radar','Sign in with Google to see the refineries and terminals around '+c.name+', who runs them, and how far they are from the centre.',true);return}
-  lock('Radar','Loading facilities…',false);
+  if(!F||!F.ready){lock('Listed Facilities','Loading…',false);return}
+  if(!F.configured){lock('Listed Facilities','Facility data is not connected yet.',false);return}
+  if(!F.user){lock('Listed Facilities','Sign in with Google to see the refineries and terminals around '+c.name+', who runs them, and how far they are from the centre.',true);return}
+  lock('Listed Facilities','Loading facilities…',false);
   let p=privCache[c.id];
   if(!p){F.denied=false;try{p=await F.getCity(c.id)}catch(e){p=null;F.denied=String(e.code||'').includes('permission')}
     if(curCity!==c)return;
-    if(!p){lock('Radar',F.denied?'Facility data is not available for this account.':'Facility data for '+c.name+' could not be loaded. Try again later.',false);return}
+    if(!p){lock('Listed Facilities',F.denied?'Facility data is not available for this account.':'Facility data for '+c.name+' could not be loaded. Try again later.',false);return}
     privCache[c.id]=p}
   curPriv=p;$('lockBox').style.display='none';$('facGrid').style.display='';
   figs(c,p);
