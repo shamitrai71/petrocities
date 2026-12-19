@@ -25,29 +25,31 @@ button,input,select{font:inherit}
 <body>
 
 <style>
-header{background:var(--sea);color:#f4ebd9;position:sticky;top:0;z-index:5}
-header .wrap{display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px);flex-wrap:wrap}
-.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 20px Sora,sans-serif;color:#f4ebd9}
+header{background:#FFFFFF;color:#172B4D;position:sticky;top:0;z-index:5;border-bottom:1px solid #DFE5EC;box-shadow:0 1px 3px rgba(23,43,77,.05)}
+header .wrap{display:flex;align-items:center;gap:16px;padding:0 max(5vw,16px);min-height:72px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;font:600 28px/1.1 Inter,system-ui,sans-serif;letter-spacing:-0.01em;color:#000}
+.logo svg{flex-shrink:0}
+@media (max-width:860px){header .wrap{min-height:60px}.logo{font-size:22px}.logo svg{width:40px;height:40px}}
 nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
-nav a,nav button{color:#f4ebd9;text-decoration:none;background:none;border:0;padding:10px 12px;min-height:44px;border-radius:8px;cursor:pointer}
-nav a:hover,nav button:hover,nav a:focus-visible,nav button:focus-visible{background:#ffffff1f;outline:none}
-.menuBtn{display:none;margin-left:auto;background:none;border:0;color:#f4ebd9;min-width:44px;min-height:44px;border-radius:8px;cursor:pointer;padding:0;align-items:center;justify-content:center}
-.menuBtn:hover,.menuBtn:focus-visible{background:#ffffff1f;outline:none}
+nav a,nav button{color:#172B4D;font-weight:500;text-decoration:none;background:none;border:0;padding:10px 12px;min-height:44px;border-radius:8px;cursor:pointer}
+nav a:hover,nav button:hover,nav a:focus-visible,nav button:focus-visible{background:#EAF0F6;outline:none}
+.menuBtn{display:none;margin-left:auto;background:none;border:0;color:#172B4D;min-width:44px;min-height:44px;border-radius:8px;cursor:pointer;padding:0;align-items:center;justify-content:center}
+.menuBtn:hover,.menuBtn:focus-visible{background:#EAF0F6;outline:none}
 .menuBtn .ic-close{display:none}.menuBtn[aria-expanded=true] .ic-open{display:none}.menuBtn[aria-expanded=true] .ic-close{display:block}
 @media (max-width:700px){
  header .wrap{flex-wrap:nowrap;position:relative}
  .menuBtn{display:inline-flex}
- nav{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;gap:0;margin:0;padding:6px max(5vw,16px) 12px;background:var(--sea);box-shadow:0 10px 24px rgba(0,0,0,.25)}
+ nav{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;gap:0;margin:0;padding:6px max(5vw,16px) 12px;background:#FFFFFF;border-bottom:1px solid #DFE5EC;box-shadow:0 10px 24px rgba(23,43,77,.12)}
  nav.open{display:flex}
  nav a,nav button{text-align:left;width:100%;font-size:17px;padding:12px}
 }
 </style>
 <header><div class="wrap">
   <a class="logo" href="#map" aria-label="PetroCities home">
-    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><ellipse cx="15" cy="9" rx="10" ry="4" fill="#e07a5f"/><path d="M5 9v12c0 2.2 4.5 4 10 4s10-1.8 10-4V9c0 2.2-4.5 4-10 4S5 11.2 5 9z" fill="#f4ebd9"/><path d="M5 14c0 2.2 4.5 4 10 4s10-1.8 10-4" fill="none" stroke="#1b4965" stroke-width="1.5"/></svg>
+    <svg width="48" height="48" viewBox="0 0 30 30" aria-hidden="true"><path d="M5 9v12c0 2.2 4.5 4 10 4s10-1.8 10-4V9" fill="#000"/><ellipse cx="15" cy="9" rx="10" ry="4" fill="#000" stroke="#fff" stroke-width="1.1"/><path d="M5 14.5c0 2.2 4.5 4 10 4s10-1.8 10-4" fill="none" stroke="#fff" stroke-width="1.3"/></svg>
     PetroCities</a>
   <button class="menuBtn" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mainNav"><svg class="ic-open" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><svg class="ic-close" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
-  <nav id="mainNav"><a href="#map">Map</a><button id="setBtn" type="button" style="display:none">Affiliate settings</button><button id="usersBtn" type="button" style="display:none">Users</button><button id="authBtn" type="button" style="display:none">Sign in</button></nav>
+  <nav id="mainNav"><a href="#map">Cities</a><button id="setBtn" type="button" style="display:none">Affiliate settings</button><button id="usersBtn" type="button" style="display:none">Users</button><button id="authBtn" type="button" style="display:none">Sign in</button></nav>
 </div></header>
 <script>(()=>{const b=document.getElementById('menuBtn'),n=document.getElementById('mainNav');if(!b||!n)return;
 const set=o=>{n.classList.toggle('open',o);b.setAttribute('aria-expanded',o)};
@@ -58,7 +60,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&n.classList.contain
 addEventListener('hashchange',()=>set(false));})();</script>
 
 <style>
-#home{background:var(--sea);color:#f4ebd9}
+#home{background:#F5F7FA;color:#172B4D;scroll-margin-top:72px}
 .hero{display:grid;gap:20px}
 .hero h1{font-size:clamp(32px,4.4vw,52px);margin-bottom:10px}
 .hero p.lede{max-width:56ch;color:#d9e3e8;margin:0 0 18px}
@@ -71,14 +73,15 @@ addEventListener('hashchange',()=>set(false));})();</script>
 .pin:hover circle.dot,.pin:focus-visible circle.dot{fill:#ffb59e}
 .pin:focus-visible{outline:none}
 .list{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}
-.city{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 14px;border-radius:12px;background:#ffffff12;color:#f4ebd9;text-decoration:none;min-height:44px}
-.city:hover,.city:focus-visible{background:#ffffff26;outline:2px solid #e07a5f80}
+.city{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:14px 16px;border-radius:12px;background:#FFFFFF;color:#172B4D;text-decoration:none;min-height:44px;border:1px solid #BFE0E3;box-shadow:0 1px 2px rgba(23,43,77,.06),0 8px 18px rgba(23,43,77,.08),0 0 16px rgba(8,127,140,.16);transition:box-shadow .2s,transform .2s,border-color .2s}
+.city:hover,.city:focus-visible{border-color:#087F8C;box-shadow:0 2px 4px rgba(23,43,77,.08),0 12px 26px rgba(23,43,77,.12),0 0 0 3px rgba(8,127,140,.14),0 0 26px rgba(8,127,140,.32);transform:translateY(-2px);outline:none}
+@media (prefers-reduced-motion:reduce){.city:hover,.city:focus-visible{transform:none}}
 .city b{font:700 16px Sora,sans-serif}
-.city small{color:#c6d5dd;font-size:13px}
-.city .bar{grid-column:1/-1;height:6px;background:#ffffff1a;border-radius:3px;overflow:hidden}
+.city small{color:#526173;font-size:13px}
+.city .bar{grid-column:1/-1;height:6px;background:#EAF0F6;border-radius:3px;overflow:hidden}
 .city .bar i{display:block;height:100%;background:var(--terra)}
 .note{font-size:13px;color:var(--mute)}
-#home .note{color:#b9cbd4}
+#home .note{color:#526173}
 #world{margin-inline:auto;max-width:1100px}
 </style>
 <style>
@@ -130,10 +133,7 @@ addEventListener('hashchange',()=>set(false));})();</script>
 </div></section>
 <section id="home" class="band"><div class="wrap">
   <div class="hero">
-    <div style="max-width:1240px">
-      <h2 style="margin:0 0 14px">The PetroCities map</h2>
-      <svg id="world" viewBox="0 0 1000 520" role="img" aria-label="World map with PetroCities marked"></svg>
-    </div>
+    <h2 id="citiesH" style="font-size:clamp(24px,2.6vw,32px);margin:0">The cities</h2>
     <div>
       <div class="list" id="list"></div>
       <p class="note" style="margin-top:12px">Facility counts from TankBazaar within each city's radius. Sign in to see the facilities on each city's radar.</p>
@@ -143,7 +143,12 @@ addEventListener('hashchange',()=>set(false));})();</script>
 
 <style>
 #cityView{display:none}
-.chead{background:var(--sea2);color:#f4ebd9;position:relative;overflow:hidden;isolation:isolate}
+.chead{background:#FFFFFF;color:#172B4D;position:relative;overflow:hidden;isolation:isolate;border-bottom:1px solid #DFE5EC}
+.chead.img{color:#f4ebd9;border-bottom:0}
+.chead:not(.img) .back{color:#174A73}
+.chead:not(.img) #cSub{color:#526173!important}
+.chead:not(.img) .fig b{color:#c2410c}
+.chead:not(.img) .fig span{color:#526173}
 .chead.img{min-height:clamp(340px,52vh,520px);display:flex;align-items:flex-end;background-size:cover;background-position:center}
 .chead.img::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgba(10,30,42,.92) 0%,rgba(10,30,42,.62) 38%,rgba(10,30,42,.12) 70%,rgba(10,30,42,.28) 100%)}
 .chead.img .wrap{width:100%}
@@ -257,7 +262,7 @@ a.btn.alt{background:var(--sea);color:#f4ebd9}
 
 
 <style>
-footer{background:var(--sea);color:#c6d5dd;font-size:14px}
+footer{background:#FFFFFF;color:#526173;font-size:14px;border-top:1px solid #DFE5EC}
 footer .wrap{display:flex;flex-wrap:wrap;gap:8px 30px;justify-content:space-between}
 dialog{border:0;border-radius:16px;padding:22px;max-width:440px;width:calc(100% - 32px);background:var(--card);color:var(--ink)}
 dialog::backdrop{background:#0008}
@@ -474,7 +479,7 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>n>=1000?(n/1000).toFixed(n>=10000?0:1)+' million bbl':Math.round(n)+' thousand bbl';
 const C=D.cities;let marker='';
-{
+if($('world')){
 const M=D.map,w=$('world');
 const off={rotterdam:[-8,-10,'end'],antwerp:[-8,16,'end'],hamburg:[8,-8,'start'],fujairah:[6,-14,'start'],abudhabi:[-8,18,'end'],kuwait:[-8,-10,'end'],jamnagar:[10,-4,'start'],mumbai:[-8,12,'end'],newdelhi:[10,-8,'start'],mangaluru:[-8,13,'end'],kochi:[-8,16,'end'],chennai:[8,10,'start'],visakhapatnam:[8,2,'start'],houston:[9,5,'start'],singapore:[9,5,'start'],brisbane:[-8,4,'end'],doha:[-8,12,'end'],muscat:[8,10,'start'],karachi:[8,-4,'start'],ulsan:[-8,4,'end'],yokohama:[8,4,'start'],marseille:[-8,10,'end'],stavanger:[-8,0,'end'],alexandria:[-8,12,'end'],losangeles:[-8,4,'end']};
 w.innerHTML='<defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a6a8e"/><stop offset="1" stop-color="#16405a"/></linearGradient></defs>'+
@@ -503,6 +508,8 @@ w.innerHTML='<defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop off
 })();
 w.addEventListener('click',e=>{const g=e.target.closest('.pin');if(g)location.hash=g.dataset.id});
 w.addEventListener('keydown',e=>{const g=e.target.closest('.pin');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();location.hash=g.dataset.id}});
+}
+{
 const srt=[...C].sort((a,b)=>a.name.localeCompare(b.name));
 $('list').innerHTML=srt.map(c=>`<a class="city" href="#${c.id}"><b>${esc(c.name)}</b><small>${c.count} facilities</small><small style="grid-column:1/-1">${esc(c.country)} · ${c.clusters?c.clText:'within '+c.r+' km'}</small></a>`).join('');
 
@@ -643,7 +650,7 @@ $h('stCities').textContent=fmt(cities.length);
 $h('stFac').textContent=fmt(cities.reduce((a,c)=>a+(c.count||0),0));
 $h('stPorts').textContent=fmt(cities.reduce((a,c)=>a+((c.port||[]).length),0));
 $h('stAir').textContent=fmt(cities.reduce((a,c)=>a+((c.air||[]).length),0));
-$h('rCta').addEventListener('click',()=>{const t=document.getElementById('world')||document.getElementById('home');t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})});
+$h('rCta').addEventListener('click',()=>{const t=document.getElementById('home');t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})});
 
 /* bearing ring */
 (()=>{const s=$h('bearing'),c=300;let h=`<circle cx="${c}" cy="${c}" r="292" fill="none" stroke="#4dff9a" stroke-width="9"/><circle cx="${c}" cy="${c}" r="231" fill="none" stroke="#4dff9a" stroke-opacity=".55" stroke-width="1.5"/>`;
