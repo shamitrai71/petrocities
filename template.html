@@ -150,7 +150,7 @@ a.btn.alt{background:var(--sea);color:#f4ebd9}
       <h2>Radar</h2>
       <div id="clTabs" class="tabs" role="tablist"></div>
       <svg id="radar" viewBox="0 0 560 560" role="img" aria-label="Facilities by distance and direction from the city centre"></svg>
-      <div class="legend"><span><i style="background:var(--terra)"></i>Storage terminal</span><span><i style="background:var(--sea)"></i>Refinery or process plant</span><span><svg width="14" height="14" viewBox="-10 -10 20 20" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><path d="M0,-9C1,-9 1.5,-8 1.5,-6.5V-2.5L9,1.5V3.5L1.5,1.5V6L4,8V9.5L0,8.5L-4,9.5V8L-1.5,6V1.5L-9,3.5V1.5L-1.5,-2.5V-6.5C-1.5,-8 -1,-9 0,-9Z" fill="var(--ink)"/></svg>Airport</span><span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style="vertical-align:-1px;margin-right:6px"><rect x="1" y="1" width="10" height="10" rx="2" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/></svg>Port</span><span>Dot size follows capacity · north is up</span></div>
+      <div class="legend"><span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><circle cx="7" cy="7" r="5.5" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><circle cx="7" cy="7" r="2" fill="var(--ink)"/></svg>City centre</span><span><i style="background:var(--terra)"></i>Storage terminal</span><span><i style="background:var(--sea)"></i>Refinery or process plant</span><span><svg width="14" height="14" viewBox="-10 -10 20 20" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><path d="M0,-9C1,-9 1.5,-8 1.5,-6.5V-2.5L9,1.5V3.5L1.5,1.5V6L4,8V9.5L0,8.5L-4,9.5V8L-1.5,6V1.5L-9,3.5V1.5L-1.5,-2.5V-6.5C-1.5,-8 -1,-9 0,-9Z" fill="var(--ink)"/></svg>Airport</span><span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style="vertical-align:-1px;margin-right:6px"><rect x="1" y="1" width="10" height="10" rx="2" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/></svg>Port</span><span>North is up</span></div>
       <ul class="poiL" id="poiL" aria-label="Airports and ports"></ul>
     </div>
     <div class="panel">
@@ -468,7 +468,7 @@ function pois(k){const c=curCity||{},la=k.lat,lo=k.lng;
   const a=(c.air||[]).map(x=>({t:'a',n:x.n,code:x.i,la:x.la,lo:x.lo,m:x.m})).concat((c.port||[]).map(x=>({t:'p',n:x.n,la:x.la,lo:x.lo,e:x.t==='e'})));
   a.forEach(o=>{o.d=hvk(la,lo,o.la,o.lo);o.b=brk(la,lo,o.la,o.lo)});return a.sort((x,y)=>x.d-y.d)}
 const PLANE="M0,-9C1,-9 1.5,-8 1.5,-6.5V-2.5L9,1.5V3.5L1.5,1.5V6L4,8V9.5L0,8.5L-4,9.5V8L-1.5,6V1.5L-9,3.5V1.5L-1.5,-2.5V-6.5C-1.5,-8 -1,-9 0,-9Z";
-function poiSvg(c,cx,cy,k){const boxes=[[cx-150,cy-32,cx+150,cy-8]],out=[];
+function poiSvg(c,cx,cy,k){const boxes=[[cx-9,cy-9,cx+9,cy+9]],out=[];
   const hit=b=>boxes.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]);
   const L=pois(c).filter(o=>o.d<=c.r).sort((x,y)=>(x.t==='a'?0:1)-(y.t==='a'?0:1));L.forEach(o=>{const a=o.b*Math.PI/180;o.x=cx+Math.sin(a)*o.d*k;o.y=cy-Math.cos(a)*o.d*k;boxes.push([o.x-8,o.y-8,o.x+8,o.y+8])});
   L.forEach(o=>{const x=o.x,y=o.y;
@@ -487,10 +487,10 @@ function radar(c,sel){
   const rings=[c.r/4,c.r/2,c.r*3/4,c.r];
   let h=`<circle cx="${cx}" cy="${cy}" r="${R+40}" fill="light-dark(#eaf2f5,#16323f)" style="fill:var(--sand)"/>`+rings.map(r=>`<circle class="ring" cx="${cx}" cy="${cy}" r="${(r*k).toFixed(1)}"/><text class="rl" x="${cx+7}" y="${(cy-r*k+15).toFixed(1)}">${Math.round(r)} km</text>`).join('')+
    `<line x1="${cx}" y1="${cy-R}" x2="${cx}" y2="${cy+R}" class="ring"/><line x1="${cx-R}" y1="${cy}" x2="${cx+R}" y2="${cy}" class="ring"/><text class="rl" x="${cx}" y="${cy-R-14}" text-anchor="middle" style="font-weight:700">N</text>`;
-  const pts=c.fac.map((f,i)=>{const a=f.b*Math.PI/180,x=cx+Math.sin(a)*f.d*k,y=cy-Math.cos(a)*f.d*k,r=f.c?4+Math.sqrt(f.c)/7:4;return {f,i,x,y,r}});
-  h+=pts.slice().reverse().map(p=>`<g class="fac${p.i===sel?' sel':''}" data-i="${p.i}" tabindex="0" aria-label="${esc(p.f.n)}, ${p.f.d} km"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${Math.min(p.r,30).toFixed(1)}" fill="${p.f.k==='process'?'var(--sea)':'var(--terra)'}" fill-opacity=".85" stroke="var(--card)" stroke-width="1.5"/></g>`).join('');
+  const pts=c.fac.map((f,i)=>{const a=f.b*Math.PI/180,x=cx+Math.sin(a)*f.d*k,y=cy-Math.cos(a)*f.d*k,r=7;return {f,i,x,y,r}});
+  h+=pts.slice().reverse().map(p=>`<g class="fac${p.i===sel?' sel':''}" data-i="${p.i}" tabindex="0" aria-label="${esc(p.f.n)}, ${p.f.d} km"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.r}" fill="${p.f.k==='process'?'var(--sea)':'var(--terra)'}" fill-opacity=".85" stroke="var(--card)" stroke-width="1.5"/></g>`).join('');
   h+=poiSvg(c,cx,cy,k);
-  h+=`<rect x="${cx-6}" y="${cy-6}" width="12" height="12" fill="var(--ink)" transform="rotate(45 ${cx} ${cy})"/><text class="tip" x="${cx}" y="${cy-14}" text-anchor="middle">${esc(c.label||c.name)} centre</text>`;
+  h+=`<g role="img" aria-label="${esc(c.label||c.name)} city centre"><title>City centre</title><circle cx="${cx}" cy="${cy}" r="7" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/><circle cx="${cx}" cy="${cy}" r="2.6" fill="var(--ink)"/></g>`;
   if(sel>=0){const p=pts[sel],left=p.x>S*.6;h+=`<text class="tip" x="${(p.x+(left?-p.r-6:p.r+6)).toFixed(1)}" y="${(p.y+4).toFixed(1)}" text-anchor="${left?'end':'start'}">${esc(p.f.n.length>34?p.f.n.slice(0,33)+'…':p.f.n)}</text>`}
   $('radar').innerHTML=h;
   poiList(c);
