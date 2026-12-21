@@ -207,6 +207,23 @@ a.btn,button.btn{display:inline-flex;align-items:center;justify-content:center;m
 a.btn.alt{background:var(--sea);color:#f4ebd9}
 
 /* 2D scope radar (pilot) */
+#sideP .poiL{margin-top:0}
+#sideP .poiL h3:first-child{margin-top:0}
+#sideP:not([hidden]){display:flex;flex-direction:column}
+.reveal{flex:1;margin-top:18px;min-height:220px;border:1px dashed var(--glow-b);border-radius:12px;display:flex;align-items:center;justify-content:center;padding:18px;text-align:center}
+.reveal .rv-empty{margin:0;color:var(--mute);font-size:14px;max-width:280px}
+.drop{margin-top:24px;background:var(--card);border:1px solid var(--glow-b);border-radius:16px;box-shadow:var(--glow)}
+.drop summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;min-height:44px;font:700 22px Inter,sans-serif;color:var(--ink)}
+.drop summary::-webkit-details-marker{display:none}
+.drop summary::after{content:"";width:12px;height:12px;border-right:2.5px solid var(--sea);border-bottom:2.5px solid var(--sea);transform:rotate(45deg);transition:transform .2s;margin:-6px 6px 0 0;flex:none}
+.drop[open] summary::after{transform:rotate(-135deg);margin-top:6px}
+.drop summary:focus-visible{outline:3px solid var(--terra);outline-offset:2px;border-radius:16px}
+.drop .dcount{margin-left:auto;font:500 14px Inter,sans-serif;color:var(--mute)}
+.dropBody{padding:0 20px 20px}
+.dropBody #listP{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;border:0;box-shadow:none;padding:0;background:none}
+.dropBody #coPart h2{margin-top:0!important}
+@media (max-width:900px){.dropBody #listP{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.drop summary::after{transition:none}}
 .rwrap{position:relative}
 .rsweep{display:none}
 .lg-scope,.attr{display:none}
@@ -226,7 +243,10 @@ a.btn.alt{background:var(--sea);color:#f4ebd9}
 .blip{animation:blip 7s linear infinite}
 @keyframes blip{0%{opacity:1}6%{opacity:1}55%{opacity:.62}100%{opacity:.62}}
 .panel.scope .tip{fill:#e8f7ee;stroke:#03161d}
-.chead.compact{padding-block:10px 14px}
+.chead.compact{padding-block:16px 18px}
+.chead.compact .back,.chead.compact .figs{display:none}
+.chead.compact #cSub{display:flex;align-items:center;gap:10px;font-size:17px}
+.chead.compact .flag{width:28px;height:21px;border-radius:3px;box-shadow:0 0 0 1px #DFE5EC;object-fit:cover}
 .chead.compact .row{align-items:center;gap:8px 32px}
 .chead.compact .figs{gap:8px 28px}
 .chead.compact .fig b{font-size:clamp(20px,2.2vw,26px)}
@@ -254,14 +274,20 @@ a.btn.alt{background:var(--sea);color:#f4ebd9}
       <ul class="poiL" id="poiL" aria-label="Airports and ports"></ul>
       <p class="note attr">Coastline © OpenStreetMap contributors (ODbL), via geo-maps.</p>
     </div>
-    <div class="panel">
+    <div class="panel" id="listP"><div id="facPart">
       <h2>Listed Facilities</h2>
       <div class="scroll" style="max-height:360px;overflow-y:auto"><table><thead><tr><th>Facility</th><th class="n">km</th><th class="n">Capacity</th></tr></thead><tbody id="facT"></tbody></table></div>
       <p class="note">Storage in thousand barrels where published. Refineries show crude capacity in barrels per day; * marks a figure derived from tonnes. A dash means not published.</p>
-      <h2 style="margin-top:22px">Companies</h2>
-      <div class="ops" id="ops"></div>
+      </div><div id="coPart"><h2 style="margin-top:22px">Companies</h2>
+      <div class="ops" id="ops"></div></div>
     </div>
-  </div></section>
+    <div class="panel" id="sideP" hidden>
+      <div id="poiSlot"></div>
+      <div class="reveal" id="reveal" aria-live="polite"><p class="rv-empty">Select a facility on the radar to see its details here.</p></div>
+    </div>
+  </div>
+  <div class="wrap" id="dropWrap" hidden><details class="drop" id="facDrop"><summary><span>Listed Facilities and Companies</span><span class="dcount" id="dropCount"></span></summary><div class="dropBody" id="dropBody"></div></details></div>
+  </section>
 
   <section class="band" style="padding-top:0"><div class="wrap">
     <h2 style="font-size:28px;margin-bottom:14px">Visiting</h2>
@@ -509,6 +535,7 @@ jakarta:{iata:'CGK',sub:'Indonesia · Tanjung Priok fuel terminals, with the Mer
 };
 
 
+const FLAG={"Argentina":"ar","Australia":"au","Azerbaijan":"az","Belgium":"be","Brazil":"br","Canada":"ca","China":"cn","Colombia":"co","Egypt":"eg","France":"fr","Germany":"de","India":"in","Indonesia":"id","Israel":"il","Japan":"jp","Kenya":"ke","Kuwait":"kw","Malaysia":"my","Mexico":"mx","Netherlands":"nl","Nigeria":"ng","Norway":"no","Oman":"om","Pakistan":"pk","Qatar":"qa","Russia":"ru","Saudi Arabia":"sa","Singapore":"sg","South Africa":"za","South Korea":"kr","Spain":"es","USA":"us","United Arab Emirates":"ae","United States":"us","Venezuela":"ve"};
 const BANNERS={kochi:1,mangaluru:1,mumbai:1,hamburg:1};
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -551,7 +578,7 @@ $('list').innerHTML=srt.map(c=>`<a class="city" href="#${c.id}"><b>${esc(c.name)
 function city(c){
   const I=INFO[c.id];
   $('cName').textContent=c.name;
-  const sc=!!(c.land||(c.clusters&&c.clusters[0].land)),hb=$('cHead'),im=!sc&&BANNERS[c.id];hb.classList.toggle('compact',sc);$('facBand').classList.toggle('tight',sc);hb.classList.toggle('img',!!im);hb.style.backgroundImage=im?`url(img/cities/${c.id}.webp)`:'';$('cIll').hidden=!im;$('cSub').textContent=I.sub;
+  const sc=!!(c.land||(c.clusters&&c.clusters[0].land)),hb=$('cHead'),im=!sc&&BANNERS[c.id];hb.classList.toggle('compact',sc);layout(sc);$('facBand').classList.toggle('tight',sc);hb.classList.toggle('img',!!im);hb.style.backgroundImage=im?`url(img/cities/${c.id}.webp)`:'';$('cIll').hidden=!im;if(sc){const f=FLAG[c.country];$('cSub').innerHTML=(f?`<img class="flag" src="img/flags/${f}.svg" alt="" width="28" height="21">`:'')+esc(c.country)}else $('cSub').textContent=I.sub;
   figs(c,null);
   $('clTabs').innerHTML=c.clusters?c.clusters.map((k,i)=>`<button type="button" role="tab" aria-selected="${i===0}" data-k="${i}">${esc(k.name)} · ${k.count}</button>`).join(''):'';
   $('clTabs').style.display=c.clusters?'flex':'none';
@@ -565,7 +592,8 @@ function show(k,label){
   
   $('ops').innerHTML=k.ops.map(o=>`<div><span>${esc(o[0])}</span><span class="n" style="text-align:right">${(o[1]/1000).toFixed(1)}m bbl</span><span class="bar"><i style="width:${(o[1]/(k.ops[0]?k.ops[0][1]:1)*100).toFixed(1)}%"></i></span></div>`).join('')||'<p class="note">No published capacity nearby.</p>';
   $('facT').innerHTML=k.fac.map((f,i)=>`<tr data-i="${i}"><td>${esc(f.n)}<br><span class="note">${esc(f.o||'Operator not linked')}</span></td><td class="n">${f.d}</td><td class="n">${f.bp?f.bp.toLocaleString()+' b/d'+(f.dv?'*':''):(f.c?Math.round(f.c).toLocaleString():'–')}</td></tr>`).join('');
-  radar(k,-1);
+  $('dropCount').textContent=k.fac.length+' facilities · '+k.ops.length+' companies';
+  radar(k,-1);rvShow(null);
 }
 function hvk(a,b,c,e){const p=Math.PI/180,x=Math.sin((c-a)*p/2)**2+Math.cos(a*p)*Math.cos(c*p)*Math.sin((e-b)*p/2)**2;return 2*6371*Math.asin(Math.sqrt(x))}
 function brk(a,b,c,e){const p=Math.PI/180,y=Math.sin((e-b)*p)*Math.cos(c*p),x=Math.cos(a*p)*Math.sin(c*p)-Math.sin(a*p)*Math.cos(c*p)*Math.cos((e-b)*p);return (Math.atan2(y,x)/p+360)%360}
@@ -596,6 +624,15 @@ function radar(c,sel){
   poiList(c);
   document.querySelectorAll('#facT tr').forEach(r=>r.classList.toggle('sel',+r.dataset.i===sel));
 }
+function layout(sc){
+  const L=$('listP'),P=$('poiL');
+  $('sideP').hidden=!sc;$('dropWrap').hidden=!sc;
+  if(sc){$('dropBody').appendChild(L);$('poiSlot').appendChild(P);$('facDrop').open=false;rvShow(null)}
+  else{$('facGrid').insertBefore(L,$('sideP'));$('radarP').insertBefore(P,$('radarP').querySelector('.attr'))}
+}
+function rvShow(f){
+  $('reveal').innerHTML=f?`<div class="rv-stub"><h3 style="margin:0 0 4px">${esc(f.n)}</h3><p class="note" style="margin:0">${esc(f.o||'Operator not linked')} · ${f.d} km</p><p class="note" style="margin:10px 0 0">Facility details panel: design to follow.</p></div>`:'<p class="rv-empty">Select a facility on the radar to see its details here.</p>';
+}
 function radarScope(c,sel,S,cx,cy,R,k){
   const rings=[c.r/4,c.r/2,c.r*3/4,c.r],P=(b,d)=>[cx+Math.sin(b*Math.PI/180)*d,cy-Math.cos(b*Math.PI/180)*d];
   let h=`<defs><clipPath id="rclip"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath><radialGradient id="rbg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#05262a"/><stop offset="1" stop-color="#021216"/></radialGradient><filter id="rglow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
@@ -609,16 +646,16 @@ function radarScope(c,sel,S,cx,cy,R,k){
   h+=poiSvg(c,cx,cy,k).replace(/fill="var\(--ink\)" stroke="var\(--card\)"/g,'fill="#d8f5e6" stroke="#03161d"');
   h+=pts.slice().reverse().map(p=>{const col=p.f.k==='process'?'#ffc857':'#4dff9a',dl=(p.f.b/360*7-7).toFixed(2);return `<g class="fac${p.i===sel?' sel':''}" data-i="${p.i}" tabindex="0" aria-label="${esc(p.f.n)}, ${p.f.d} km"><circle class="blip" style="animation-delay:${dl}s" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.r}" fill="${col}" filter="url(#rglow)"${p.i===sel?' stroke="#ffffff" stroke-width="2"':''}/></g>`}).join('');
   h+=`<g role="img" aria-label="${esc(c.label||c.name)} centre"><title>Centre</title><circle cx="${cx}" cy="${cy}" r="4.7" fill="none" stroke="#4dff9a" stroke-width="1.7"/><circle cx="${cx}" cy="${cy}" r="1.7" fill="#4dff9a"/></g>`;
-  if(sel>=0){const p=pts[sel],left=p.x>S*.6;h+=`<text class="tip" x="${(p.x+(left?-p.r-6:p.r+6)).toFixed(1)}" y="${(p.y+4).toFixed(1)}" text-anchor="${left?'end':'start'}">${esc(p.f.n.length>34?p.f.n.slice(0,33)+'…':p.f.n)}</text>`}
+  /* selected facility is named in the reveal panel, not on the scope */
   $('radar').innerHTML=h;
   poiList(c);
   document.querySelectorAll('#facT tr').forEach(r=>r.classList.toggle('sel',+r.dataset.i===sel));
 }
 let cur=null,curCity=null;
-function pick(i){radar(cur,i);const r=document.querySelector(`#facT tr[data-i="${i}"]`);if(r)r.scrollIntoView({block:'nearest'})}
+function pick(i){radar(cur,i);if(cur.land)rvShow(cur.fac[i]);const r=document.querySelector(`#facT tr[data-i="${i}"]`);if(r)r.scrollIntoView({block:'nearest'})}
 $('radar').addEventListener('click',e=>{const g=e.target.closest('.fac');if(g)pick(+g.dataset.i)});
 $('radar').addEventListener('keydown',e=>{const g=e.target.closest('.fac');if(g&&e.key==='Enter')pick(+g.dataset.i)});
-$('facT').addEventListener('click',e=>{const r=e.target.closest('tr');if(r)radar(cur,+r.dataset.i)});
+$('facT').addEventListener('click',e=>{const r=e.target.closest('tr');if(r){radar(cur,+r.dataset.i);if(cur.land)rvShow(cur.fac[+r.dataset.i])}});
 $('clTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!curCity)return;const i=+b.dataset.k;if(!curPriv)return;const k=merged(curCity,curPriv,i);$('clTabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));show(k,k.name)});
 function links(c){
   const I=INFO[c.id],from=($('from').value||'').toUpperCase().replace(/[^A-Z]/g,'');
@@ -658,7 +695,7 @@ function merged(c,p,i){
   return Object.assign({},c,{ops:p.ops||[],fac:p.fac||[],cap:p.cap||0});
 }
 function lock(title,msg,btn){
-  $('facGrid').style.display='none';$('lockBox').style.display='';
+  $('facGrid').style.display='none';$('lockBox').style.display='';$('dropWrap').style.display='none';
   $('lockH').textContent=title;$('lockP').textContent=msg;$('lockBtn').style.display=btn?'':'none';
 }
 async function loadFacilities(c){
@@ -673,7 +710,7 @@ async function loadFacilities(c){
     if(curCity!==c)return;
     if(!p){lock('Listed Facilities',F.denied?'Facility data is not available for this account.':'Facility data for '+c.name+' could not be loaded. Try again later.',false);return}
     privCache[c.id]=p}
-  curPriv=p;$('lockBox').style.display='none';$('facGrid').style.display='';
+  curPriv=p;$('lockBox').style.display='none';$('facGrid').style.display='';$('dropWrap').style.display='';
   figs(c,p);
   const k=merged(c,p,0);show(k,c.clusters?k.name:c.name);
   if(c.clusters)$('clTabs').querySelectorAll('button').forEach((x,i)=>x.setAttribute('aria-selected',i===0));
