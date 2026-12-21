@@ -205,6 +205,36 @@ input,select{width:100%;min-height:44px;padding:8px 12px;border-radius:10px;bord
 input:focus-visible,select:focus-visible,a.btn:focus-visible,button:focus-visible{outline:3px solid var(--terra);outline-offset:2px}
 a.btn,button.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border-radius:10px;background:var(--terra);color:#1d1310;font-weight:600;text-decoration:none;border:0;cursor:pointer}
 a.btn.alt{background:var(--sea);color:#f4ebd9}
+
+/* 2D scope radar (pilot) */
+.rwrap{position:relative}
+.rsweep{display:none}
+.lg-scope,.attr{display:none}
+.panel.scope{--ink:#e8f7ee;--card:#03161d;--line:#4dff9a26;--mute:#8fb3a1;--glow-b:#4dff9a59;background:radial-gradient(120% 90% at 50% 35%,#062a2c 0%,#03161d 60%,#020d12 100%);color:#e8f7ee;border-color:#4dff9a59;box-shadow:0 0 0 1px #4dff9a1f,0 0 32px #4dff9a2e}
+.panel.scope .rsweep{display:block;position:absolute;inset:7.857%;border-radius:50%;pointer-events:none;mix-blend-mode:screen;background:conic-gradient(from 0deg,#4dff9a00 0deg,#4dff9a00 290deg,#4dff9a1a 340deg,#4dff9a5c 359.5deg,#4dff9a00 360deg);animation:rsweep 7s linear infinite}
+.panel.scope .lg-old{display:none}.panel.scope .lg-scope{display:flex}.panel.scope .attr{display:block;color:#6f9a86;margin:6px 0 0}
+.panel.scope .tabs button{background:#062a2c;border-color:#4dff9a59;color:#cfeee0}
+.panel.scope .tabs button[aria-selected=true]{background:#4dff9a;color:#03131a;border-color:#4dff9a}
+.panel.scope .legend{color:#b9d8c8}
+.panel.scope .poiL h3,.panel.scope .poiL .n{color:#8fb3a1}
+.panel.scope .tabs button:focus-visible,.panel.scope .fac:focus-visible circle{outline:2px solid #4dff9a;outline-offset:2px}
+.sc-ring{fill:none;stroke:#4dff9a;stroke-opacity:.22;stroke-width:1;stroke-dasharray:3 5}
+.sc-axis{stroke:#4dff9a;stroke-opacity:.14;stroke-width:1}
+.sc-rl{font:500 13px ui-monospace,SFMono-Regular,Menlo,monospace;fill:#7dffb6;fill-opacity:.85}
+.sc-brg{font:500 12px ui-monospace,SFMono-Regular,Menlo,monospace;fill:#7dffb6;text-anchor:middle;dominant-baseline:middle}
+.sc-tick{stroke:#4dff9a;stroke-opacity:.5;stroke-width:1}
+.blip{animation:blip 7s linear infinite}
+@keyframes blip{0%{opacity:1}6%{opacity:1}55%{opacity:.62}100%{opacity:.62}}
+.panel.scope .tip{fill:#e8f7ee;stroke:#03161d}
+.chead.compact{padding-block:10px 14px}
+.chead.compact .row{align-items:center;gap:8px 32px}
+.chead.compact .figs{gap:8px 28px}
+.chead.compact .fig b{font-size:clamp(20px,2.2vw,26px)}
+.chead.compact .fig span{font-size:12px}
+.chead.compact h1{font-size:clamp(28px,4vw,40px)}
+.chead.compact .back{min-height:36px;margin-bottom:2px}
+.band.tight{padding-top:18px}
+@media (prefers-reduced-motion:reduce){.panel.scope .rsweep{animation:none;opacity:.5}.blip{animation:none}}
 </style>
 <div id="cityView">
   <section class="chead band" id="cHead"><span class="ill" id="cIll" hidden>Illustration</span><div class="wrap">
@@ -215,17 +245,19 @@ a.btn.alt{background:var(--sea);color:#f4ebd9}
     </div>
   </div></section>
 
-  <section class="band"><div class="wrap" id="lockBox" style="display:none"><div class="panel lock"><h2 id="lockH">Listed Facilities</h2><p id="lockP"></p><button class="btn" id="lockBtn" type="button" style="display:none">Sign in with Google</button></div></div><div class="wrap grid2" id="facGrid">
-    <div class="panel">
+  <section class="band" id="facBand"><div class="wrap" id="lockBox" style="display:none"><div class="panel lock"><h2 id="lockH">Listed Facilities</h2><p id="lockP"></p><button class="btn" id="lockBtn" type="button" style="display:none">Sign in with Google</button></div></div><div class="wrap grid2" id="facGrid">
+    <div class="panel" id="radarP">
       <div id="clTabs" class="tabs" role="tablist"></div>
-      <svg id="radar" viewBox="0 0 560 560" role="img" aria-label="Facilities by distance and direction from the city centre"></svg>
-      <div class="legend"><span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><circle cx="7" cy="7" r="5.5" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><circle cx="7" cy="7" r="2" fill="var(--ink)"/></svg>City centre</span><span><i style="background:var(--terra)"></i>Storage terminal</span><span><i style="background:var(--sea)"></i>Refinery or process plant</span><span><svg width="14" height="14" viewBox="-10 -10 20 20" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><path d="M0,-9C1,-9 1.5,-8 1.5,-6.5V-2.5L9,1.5V3.5L1.5,1.5V6L4,8V9.5L0,8.5L-4,9.5V8L-1.5,6V1.5L-9,3.5V1.5L-1.5,-2.5V-6.5C-1.5,-8 -1,-9 0,-9Z" fill="var(--ink)"/></svg>Airport</span><span><svg width="14" height="14" viewBox="-10 -10 20 20" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><path d="M-9,1.5H9L6,7H-6.5ZM-4.5,-3.5H3V1.5H-4.5ZM-1,-8H1.8V-3.5H-1Z" fill="var(--ink)"/></svg>Port</span><span>North is up</span></div>
+      <div class="rwrap"><svg id="radar" viewBox="0 0 560 560" role="img" aria-label="Facilities by distance and direction from the city centre"></svg><div class="rsweep" aria-hidden="true"></div></div>
+      <div class="legend lg-scope"><span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><circle cx="7" cy="7" r="5.5" fill="none" stroke="#4dff9a" stroke-width="2"/><circle cx="7" cy="7" r="2" fill="#4dff9a"/></svg>City centre</span><span><i style="background:#4dff9a;box-shadow:0 0 6px #4dff9a"></i>Storage terminal</span><span><i style="background:#ffc857;box-shadow:0 0 6px #ffc857"></i>Refinery or process plant</span><span><svg width="14" height="14" viewBox="-10 -10 20 20" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><path d="M0,-9C1,-9 1.5,-8 1.5,-6.5V-2.5L9,1.5V3.5L1.5,1.5V6L4,8V9.5L0,8.5L-4,9.5V8L-1.5,6V1.5L-9,3.5V1.5L-1.5,-2.5V-6.5C-1.5,-8 -1,-9 0,-9Z" fill="#d8f5e6"/></svg>Airport</span><span><svg width="14" height="14" viewBox="-10 -10 20 20" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><path d="M-9,1.5H9L6,7H-6.5ZM-4.5,-3.5H3V1.5H-4.5ZM-1,-8H1.8V-3.5H-1Z" fill="#d8f5e6"/></svg>Port</span><span><i style="background:#13543f;border:1px solid #4dff9a;border-radius:3px"></i>Land</span><span>North is up</span></div>
+      <div class="legend lg-old"><span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><circle cx="7" cy="7" r="5.5" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><circle cx="7" cy="7" r="2" fill="var(--ink)"/></svg>City centre</span><span><i style="background:var(--terra)"></i>Storage terminal</span><span><i style="background:var(--sea)"></i>Refinery or process plant</span><span><svg width="14" height="14" viewBox="-10 -10 20 20" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><path d="M0,-9C1,-9 1.5,-8 1.5,-6.5V-2.5L9,1.5V3.5L1.5,1.5V6L4,8V9.5L0,8.5L-4,9.5V8L-1.5,6V1.5L-9,3.5V1.5L-1.5,-2.5V-6.5C-1.5,-8 -1,-9 0,-9Z" fill="var(--ink)"/></svg>Airport</span><span><svg width="14" height="14" viewBox="-10 -10 20 20" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><path d="M-9,1.5H9L6,7H-6.5ZM-4.5,-3.5H3V1.5H-4.5ZM-1,-8H1.8V-3.5H-1Z" fill="var(--ink)"/></svg>Port</span><span>North is up</span></div>
       <ul class="poiL" id="poiL" aria-label="Airports and ports"></ul>
+      <p class="note attr">Coastline © OpenStreetMap contributors (ODbL), via geo-maps.</p>
     </div>
     <div class="panel">
       <h2>Listed Facilities</h2>
       <div class="scroll" style="max-height:360px;overflow-y:auto"><table><thead><tr><th>Facility</th><th class="n">km</th><th class="n">Capacity</th></tr></thead><tbody id="facT"></tbody></table></div>
-      <p class="note">Capacity in thousand barrels where published; a dash means not published.</p>
+      <p class="note">Storage in thousand barrels where published. Refineries show crude capacity in barrels per day; * marks a figure derived from tonnes. A dash means not published.</p>
       <h2 style="margin-top:22px">Companies</h2>
       <div class="ops" id="ops"></div>
     </div>
@@ -339,6 +371,9 @@ singapore:{iata:'SIN',sub:'Singapore · Jurong Island and the Bukom refinery',
 fujairah:{iata:'DXB',sub:'United Arab Emirates · Bunkering hub on the Gulf of Oman',
  tips:[['Getting there','Dubai (DXB) is two hours by road; Fujairah\'s own airport (FJR) has few flights.'],['Where to stay','Beach hotels north of the city towards Dibba.'],['See the port','The corniche looks out over the anchorage, often full of tankers waiting to bunker.'],['Getting around','Car or taxi; the terminals line the coast south of the port.']],
  ev:[['Fridays','Traditional bull butting near the corniche, late afternoon'],['Year-round','Al Bidya, the oldest mosque in the UAE, 40 km north']]},
+dubai:{iata:'DXB',sub:'United Arab Emirates · Trading capital, with the Jebel Ali refinery and terminals 35 km south-west',
+ tips:[['Getting there','Dubai International (DXB) is 15 minutes from Deira; Al Maktoum International (DWC) is next to Jebel Ali.'],['Where to stay','Downtown or Dubai Marina; the Marina is closest to Jebel Ali.'],['Industry trip','The ENOC refinery and the tank terminals sit inside Jebel Ali port and free zone (JAFZA); access needs a pass, so arrange visits through the operator.'],['Getting around','Metro Red Line runs from the airport to Jebel Ali; taxis and ride-hailing elsewhere.']],
+ ev:[['April','Middle East Energy, at Dubai World Trade Centre'],['October','GITEX Global'],['November','Dubai Airshow (odd-numbered years)']]},
 abudhabi:{iata:'AUH',sub:'United Arab Emirates · ADNOC\'s capital, with the Ruwais industrial cluster 240 km west',
  tips:[['Getting there','Zayed International Airport (AUH), 30 minutes to the city.'],['Where to stay','The Corniche or Saadiyat Island.'],['Industry trip','Ruwais, with the refinery, Borouge, Jebel Dhanna port and the NGL plants, is about 2.5 hours west on the E11; plan a full day. The old Umm Al-Nar refinery in the city closed in 2021.'],['Getting around','Taxis and ride-hailing; a car for Ruwais.']],
  ev:[['November','ADIPEC, one of the largest oil and gas shows'],['Nov–Dec','Abu Dhabi Grand Prix at Yas Marina']]},
@@ -516,7 +551,7 @@ $('list').innerHTML=srt.map(c=>`<a class="city" href="#${c.id}"><b>${esc(c.name)
 function city(c){
   const I=INFO[c.id];
   $('cName').textContent=c.name;
-  const hb=$('cHead'),im=BANNERS[c.id];hb.classList.toggle('img',!!im);hb.style.backgroundImage=im?`url(img/cities/${c.id}.webp)`:'';$('cIll').hidden=!im;$('cSub').textContent=I.sub;
+  const sc=!!(c.land||(c.clusters&&c.clusters[0].land)),hb=$('cHead'),im=!sc&&BANNERS[c.id];hb.classList.toggle('compact',sc);$('facBand').classList.toggle('tight',sc);hb.classList.toggle('img',!!im);hb.style.backgroundImage=im?`url(img/cities/${c.id}.webp)`:'';$('cIll').hidden=!im;$('cSub').textContent=I.sub;
   figs(c,null);
   $('clTabs').innerHTML=c.clusters?c.clusters.map((k,i)=>`<button type="button" role="tab" aria-selected="${i===0}" data-k="${i}">${esc(k.name)} · ${k.count}</button>`).join(''):'';
   $('clTabs').style.display=c.clusters?'flex':'none';
@@ -529,7 +564,7 @@ function show(k,label){
   cur=k;cur.label=label;
   
   $('ops').innerHTML=k.ops.map(o=>`<div><span>${esc(o[0])}</span><span class="n" style="text-align:right">${(o[1]/1000).toFixed(1)}m bbl</span><span class="bar"><i style="width:${(o[1]/(k.ops[0]?k.ops[0][1]:1)*100).toFixed(1)}%"></i></span></div>`).join('')||'<p class="note">No published capacity nearby.</p>';
-  $('facT').innerHTML=k.fac.map((f,i)=>`<tr data-i="${i}"><td>${esc(f.n)}<br><span class="note">${esc(f.o||'Operator not linked')}</span></td><td class="n">${f.d}</td><td class="n">${f.c?Math.round(f.c).toLocaleString():'–'}</td></tr>`).join('');
+  $('facT').innerHTML=k.fac.map((f,i)=>`<tr data-i="${i}"><td>${esc(f.n)}<br><span class="note">${esc(f.o||'Operator not linked')}</span></td><td class="n">${f.d}</td><td class="n">${f.bp?f.bp.toLocaleString()+' b/d'+(f.dv?'*':''):(f.c?Math.round(f.c).toLocaleString():'–')}</td></tr>`).join('');
   radar(k,-1);
 }
 function hvk(a,b,c,e){const p=Math.PI/180,x=Math.sin((c-a)*p/2)**2+Math.cos(a*p)*Math.cos(c*p)*Math.sin((e-b)*p/2)**2;return 2*6371*Math.asin(Math.sqrt(x))}
@@ -547,6 +582,8 @@ function poiList(k){const P=pois(k);const row=o=>`<li><svg width="16" height="16
   $('poiL').innerHTML=(A.length?'<li style="display:block;border:0"><h3>Airports</h3></li>'+A.map(row).join(''):'')+(Q.length?'<li style="display:block;border:0"><h3>Ports</h3></li>'+Q.map(row).join(''):'<li style="display:block;border:0"><h3>Ports</h3><span class="note">Inland city, no seaport</span></li>')}
 function radar(c,sel){
   const S=560,cx=S/2,cy=S/2,R=S/2-44,k=R/c.r;
+  $('radarP').classList.toggle('scope',!!c.land);
+  if(c.land)return radarScope(c,sel,S,cx,cy,R,k);
   const rings=[c.r/4,c.r/2,c.r*3/4,c.r];
   let h=`<circle cx="${cx}" cy="${cy}" r="${R+40}" fill="light-dark(#eaf2f5,#16323f)" style="fill:var(--sand)"/>`+rings.map(r=>`<circle class="ring" cx="${cx}" cy="${cy}" r="${(r*k).toFixed(1)}"/><text class="rl" x="${cx+7}" y="${(cy-r*k+15).toFixed(1)}">${Math.round(r)} km</text>`).join('')+
    `<line x1="${cx}" y1="${cy-R}" x2="${cx}" y2="${cy+R}" class="ring"/><line x1="${cx-R}" y1="${cy}" x2="${cx+R}" y2="${cy}" class="ring"/><text class="rl" x="${cx}" y="${cy-R-14}" text-anchor="middle" style="font-weight:700">N</text>`;
@@ -554,6 +591,24 @@ function radar(c,sel){
   h+=pts.slice().reverse().map(p=>`<g class="fac${p.i===sel?' sel':''}" data-i="${p.i}" tabindex="0" aria-label="${esc(p.f.n)}, ${p.f.d} km"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.r}" fill="${p.f.k==='process'?'var(--sea)':'var(--terra)'}" fill-opacity=".85" stroke="var(--card)" stroke-width="1"/></g>`).join('');
   h+=poiSvg(c,cx,cy,k);
   h+=`<g role="img" aria-label="${esc(c.label||c.name)} city centre"><title>City centre</title><circle cx="${cx}" cy="${cy}" r="4.7" fill="var(--card)" stroke="var(--ink)" stroke-width="1.7"/><circle cx="${cx}" cy="${cy}" r="1.7" fill="var(--ink)"/></g>`;
+  if(sel>=0){const p=pts[sel],left=p.x>S*.6;h+=`<text class="tip" x="${(p.x+(left?-p.r-6:p.r+6)).toFixed(1)}" y="${(p.y+4).toFixed(1)}" text-anchor="${left?'end':'start'}">${esc(p.f.n.length>34?p.f.n.slice(0,33)+'…':p.f.n)}</text>`}
+  $('radar').innerHTML=h;
+  poiList(c);
+  document.querySelectorAll('#facT tr').forEach(r=>r.classList.toggle('sel',+r.dataset.i===sel));
+}
+function radarScope(c,sel,S,cx,cy,R,k){
+  const rings=[c.r/4,c.r/2,c.r*3/4,c.r],P=(b,d)=>[cx+Math.sin(b*Math.PI/180)*d,cy-Math.cos(b*Math.PI/180)*d];
+  let h=`<defs><clipPath id="rclip"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath><radialGradient id="rbg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#05262a"/><stop offset="1" stop-color="#021216"/></radialGradient><filter id="rglow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+  h+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#rbg)"/>`;
+  h+=`<g clip-path="url(#rclip)"><path d="${c.land}" transform="translate(${cx} ${cy}) scale(${k.toFixed(4)})" fill="#13543f" fill-opacity=".92" stroke="#4dff9a" stroke-opacity=".7" stroke-width="1" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></g>`;
+  h+=rings.map((r,i)=>`<circle class="sc-ring" cx="${cx}" cy="${cy}" r="${(r*k).toFixed(1)}"${i===3?' style="stroke-dasharray:none;stroke-opacity:.6;stroke-width:1.4"':''}/><text class="sc-rl" x="${cx+6}" y="${(cy-r*k+14).toFixed(1)}">${Math.round(r)} km</text>`).join('');
+  h+=`<line class="sc-axis" x1="${cx}" y1="${cy-R}" x2="${cx}" y2="${cy+R}"/><line class="sc-axis" x1="${cx-R}" y1="${cy}" x2="${cx+R}" y2="${cy}"/>`;
+  let t='';for(let b=0;b<360;b+=5){const L=b%30===0?11:b%10===0?7:4,[x1,y1]=P(b,R+3),[x2,y2]=P(b,R+3+L);t+=`<line class="sc-tick" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"${b%30===0?' style="stroke-opacity:.9"':''}/>`;if(b%30===0){const [x,y]=P(b,R+27);t+=`<text class="sc-brg" x="${x.toFixed(1)}" y="${y.toFixed(1)}">${b===0?'N':String(b).padStart(3,'0')}</text>`}}
+  h+=t;
+  const pts=c.fac.map((f,i)=>{const a=f.b*Math.PI/180;return {f,i,x:cx+Math.sin(a)*f.d*k,y:cy-Math.cos(a)*f.d*k,r:4.7}});
+  h+=poiSvg(c,cx,cy,k).replace(/fill="var\(--ink\)" stroke="var\(--card\)"/g,'fill="#d8f5e6" stroke="#03161d"');
+  h+=pts.slice().reverse().map(p=>{const col=p.f.k==='process'?'#ffc857':'#4dff9a',dl=(p.f.b/360*7-7).toFixed(2);return `<g class="fac${p.i===sel?' sel':''}" data-i="${p.i}" tabindex="0" aria-label="${esc(p.f.n)}, ${p.f.d} km"><circle class="blip" style="animation-delay:${dl}s" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.r}" fill="${col}" filter="url(#rglow)"${p.i===sel?' stroke="#ffffff" stroke-width="2"':''}/></g>`}).join('');
+  h+=`<g role="img" aria-label="${esc(c.label||c.name)} centre"><title>Centre</title><circle cx="${cx}" cy="${cy}" r="4.7" fill="none" stroke="#4dff9a" stroke-width="1.7"/><circle cx="${cx}" cy="${cy}" r="1.7" fill="#4dff9a"/></g>`;
   if(sel>=0){const p=pts[sel],left=p.x>S*.6;h+=`<text class="tip" x="${(p.x+(left?-p.r-6:p.r+6)).toFixed(1)}" y="${(p.y+4).toFixed(1)}" text-anchor="${left?'end':'start'}">${esc(p.f.n.length>34?p.f.n.slice(0,33)+'…':p.f.n)}</text>`}
   $('radar').innerHTML=h;
   poiList(c);
