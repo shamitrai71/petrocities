@@ -44,9 +44,15 @@ nav a:hover,nav button:hover,nav a:focus-visible,nav button:focus-visible{backgr
  nav a,nav button{text-align:left;width:100%;font-size:17px;padding:12px}
 }
 </style>
+<style>
+header .wrap{max-width:none;padding:0 24px}
+@media (max-width:860px){header .wrap{padding:0 12px}}
+header .logo img{display:block;width:44px;height:44px}
+@media (max-width:860px){header .logo img{width:36px;height:36px}}
+</style>
 <header><div class="wrap">
   <a class="logo" href="#map" aria-label="PetroCities home">
-    <svg width="48" height="48" viewBox="0 0 30 30" aria-hidden="true"><path d="M5 9v12c0 2.2 4.5 4 10 4s10-1.8 10-4V9" fill="#000"/><ellipse cx="15" cy="9" rx="10" ry="4" fill="#000" stroke="#fff" stroke-width="1.1"/><path d="M5 14.5c0 2.2 4.5 4 10 4s10-1.8 10-4" fill="none" stroke="#fff" stroke-width="1.3"/></svg>
+    <img src="img/logo-96.png" srcset="img/logo-96.png 1x, img/logo-192.png 2x" width="44" height="44" alt="">
     PetroCities</a>
   <button class="menuBtn" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mainNav"><svg class="ic-open" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><svg class="ic-close" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   <nav id="mainNav"><a href="#map">Cities</a><button id="setBtn" type="button" style="display:none">Affiliate settings</button><button id="usersBtn" type="button" style="display:none">Users</button><button id="authBtn" type="button" style="display:none">Sign in</button></nav>
@@ -211,6 +217,12 @@ a.btn.alt{background:var(--sea);color:#f4ebd9}
 #sideP .poiL h3:first-child{margin-top:0}
 #sideP:not([hidden]){display:flex;flex-direction:column}
 .reveal{flex:1;margin-top:18px;min-height:220px;border:1px dashed var(--glow-b);border-radius:12px;display:flex;align-items:center;justify-content:center;padding:18px;text-align:center}
+.rv-name{margin:0 0 6px;font-size:clamp(20px,2vw,24px);line-height:1.25}
+.name-reveal{display:inline-block;font-weight:600;background:linear-gradient(90deg,#4285f4,#9b72cb,#d96570,#4285f4);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:name-sweep 1.1s cubic-bezier(0.22,1,0.36,1) both}
+@keyframes name-sweep{0%{opacity:0;filter:blur(10px);transform:translateY(10px);background-position:100% 0}100%{opacity:1;filter:blur(0);transform:translateY(0);background-position:0% 0}}
+.rv-sub{margin:0;animation:rv-fade .6s ease-out .35s both}
+@keyframes rv-fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.name-reveal,.rv-sub{animation:none}}
 .reveal .rv-empty{margin:0;color:var(--mute);font-size:14px;max-width:280px}
 .drop{margin-top:24px;background:var(--card);border:1px solid var(--glow-b);border-radius:16px;box-shadow:var(--glow)}
 .drop summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;min-height:44px;font:700 22px Inter,sans-serif;color:var(--ink)}
@@ -631,7 +643,7 @@ function layout(sc){
   else{$('facGrid').insertBefore(L,$('sideP'));$('radarP').insertBefore(P,$('radarP').querySelector('.attr'))}
 }
 function rvShow(f){
-  $('reveal').innerHTML=f?`<div class="rv-stub"><h3 style="margin:0 0 4px">${esc(f.n)}</h3><p class="note" style="margin:0">${esc(f.o||'Operator not linked')} · ${f.d} km</p><p class="note" style="margin:10px 0 0">Facility details panel: design to follow.</p></div>`:'<p class="rv-empty">Select a facility on the radar to see its details here.</p>';
+  $('reveal').innerHTML=f?`<div class="rv-stub"><h3 class="rv-name"><span class="name-reveal">${esc(f.n)}</span></h3><p class="note rv-sub">${esc(f.o||'Operator not linked')} · ${f.d} km</p><p class="note rv-sub" style="margin-top:10px">Facility details panel: design to follow.</p></div>`:'<p class="rv-empty">Select a facility on the radar to see its details here.</p>';
 }
 function radarScope(c,sel,S,cx,cy,R,k){
   const rings=[c.r/4,c.r/2,c.r*3/4,c.r],P=(b,d)=>[cx+Math.sin(b*Math.PI/180)*d,cy-Math.cos(b*Math.PI/180)*d];
